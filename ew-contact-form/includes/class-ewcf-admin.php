@@ -129,7 +129,7 @@ class EWCF_Admin {
 				<tr><th>Löschung am</th><td><?php echo esc_html( self::fmt( EWCF_Storage::expires_at( $row['created_at'] ), true ) ); ?></td></tr>
 				<tr><th>Formular</th><td><?php echo esc_html( $row['form_id'] ); ?></td></tr>
 				<tr><th>Name</th><td><?php echo esc_html( $row['name'] ); ?></td></tr>
-				<tr><th>E-Mail</th><td><a href="mailto:<?php echo esc_attr( $row['email'] ); ?>"><?php echo esc_html( $row['email'] ); ?></a></td></tr>
+				<tr><th>E-Mail</th><td><?php echo '' !== $row['email'] ? '<a href="mailto:' . esc_attr( $row['email'] ) . '">' . esc_html( $row['email'] ) . '</a>' : '–'; ?></td></tr>
 				<tr><th>Telefon</th><td><?php echo '' !== $row['phone'] ? '<a href="tel:' . esc_attr( preg_replace( '/[^0-9+]/', '', $row['phone'] ) ) . '">' . esc_html( $row['phone'] ) . '</a>' : '–'; ?></td></tr>
 				<?php if ( '' !== $row['line_label'] ) : ?>
 					<tr><th><?php echo esc_html( $row['line_label'] ); ?></th><td><?php echo '' !== $row['line_value'] ? esc_html( $row['line_value'] ) : '–'; ?></td></tr>
@@ -283,6 +283,18 @@ class EWCF_Admin {
 						<th><label for="ewcf_msghint">Hinweis unter der Nachricht</label></th>
 						<td><input type="text" class="large-text" id="ewcf_msghint" name="<?php echo esc_attr( $base ); ?>[message_hint]" value="<?php echo esc_attr( $f['message_hint'] ); ?>" maxlength="300">
 						<p class="description">Optional. Leer = kein Hinweis.</p></td>
+					</tr>
+				</table>
+
+				<h2 class="title">E-Mail und Telefon</h2>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th>Pflichtfelder</th>
+						<td>
+							<label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[email_required]" value="1" <?php checked( ! empty( $f['email_required'] ) ); ?>> E-Mail-Adresse ist Pflicht</label><br>
+							<label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[phone_required]" value="1" <?php checked( ! empty( $f['phone_required'] ) ); ?>> Telefonnummer ist Pflicht</label>
+							<p class="description">Sind beide Felder optional, muss mindestens eines ausgefüllt werden.</p>
+						</td>
 					</tr>
 				</table>
 

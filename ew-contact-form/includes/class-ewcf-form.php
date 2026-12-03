@@ -45,6 +45,8 @@ class EWCF_Form {
 		$secret   = (string) get_option( EWCF_Settings::OPT_TS_SECRET, '' );
 		$use_ts   = '' !== $site_key && '' !== $secret;
 
+		$email_req = ! empty( $form['email_required'] );
+		$phone_req = ! empty( $form['phone_required'] );
 		$line_on   = ! empty( $form['line_enabled'] );
 		$line_req  = $line_on && ! empty( $form['line_required'] );
 		$items_on  = EWCF_Settings::items_enabled( $form );
@@ -108,12 +110,12 @@ class EWCF_Form {
 
 				<div class="ewcf__row">
 					<div class="ewcf__field">
-						<label for="<?php echo esc_attr( $uid ); ?>-email">Ihre E-Mail-Adresse <span aria-hidden="true">*</span></label>
-						<input type="email" id="<?php echo esc_attr( $uid ); ?>-email" name="email" required maxlength="190" autocomplete="email">
+						<label for="<?php echo esc_attr( $uid ); ?>-email">Ihre E-Mail-Adresse <?php echo $email_req ? '<span aria-hidden="true">*</span>' : '<span class="ewcf__opt">(optional)</span>'; ?></label>
+						<input type="email" id="<?php echo esc_attr( $uid ); ?>-email" name="email"<?php echo $email_req ? ' required' : ''; ?> maxlength="190" autocomplete="email">
 					</div>
 					<div class="ewcf__field">
-						<label for="<?php echo esc_attr( $uid ); ?>-phone">Ihre Telefonnummer <span class="ewcf__opt">(optional)</span></label>
-						<input type="tel" id="<?php echo esc_attr( $uid ); ?>-phone" name="phone" maxlength="40" autocomplete="tel" inputmode="tel">
+						<label for="<?php echo esc_attr( $uid ); ?>-phone">Ihre Telefonnummer <?php echo $phone_req ? '<span aria-hidden="true">*</span>' : '<span class="ewcf__opt">(optional)</span>'; ?></label>
+						<input type="tel" id="<?php echo esc_attr( $uid ); ?>-phone" name="phone"<?php echo $phone_req ? ' required' : ''; ?> maxlength="40" autocomplete="tel" inputmode="tel">
 					</div>
 				</div>
 

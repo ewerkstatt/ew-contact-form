@@ -171,8 +171,19 @@ class EWCF_Submit {
 		if ( mb_strlen( $name ) < 2 ) {
 			$errors[] = 'Bitte geben Sie Ihren Namen an.';
 		}
-		if ( ! is_email( $email ) || strlen( $email ) > 190 ) {
-			$errors[] = 'Bitte geben Sie eine gültige E-Mail-Adresse an.';
+		$email_req = ! empty( $form['email_required'] );
+		$phone_req = ! empty( $form['phone_required'] );
+		if ( '' === $email && '' === $phone && ! $email_req && ! $phone_req ) {
+			// Beide optional: mindestens ein Kontaktweg ist nötig, sonst ist keine Antwort möglich.
+			$errors[] = 'Bitte geben Sie E-Mail-Adresse oder Telefonnummer an.';
+		}
+		if ( '' !== $email || $email_req ) {
+			if ( ! is_email( $email ) || strlen( $email ) > 190 ) {
+				$errors[] = 'Bitte geben Sie eine gültige E-Mail-Adresse an.';
+			}
+		}
+		if ( '' === $phone && $phone_req ) {
+			$errors[] = 'Bitte geben Sie Ihre Telefonnummer an.';
 		}
 		if ( '' !== $phone && 1 !== preg_match( '/^[0-9+()\/\-.\s]{5,40}$/', $phone ) ) {
 			$errors[] = 'Die Telefonnummer enthält ungültige Zeichen.';
@@ -425,7 +436,7 @@ class EWCF_Submit {
 			'Neue Anfrage über das Formular auf ' . wp_parse_url( home_url(), PHP_URL_HOST ),
 			'',
 			'Name: ' . $name,
-			'E-Mail: ' . $email,
+			'E-Mail: ' . ( '' !== $email ? $email : '-' ),
 			'Telefon: ' . ( '' !== $phone ? $phone : '-' ),
 		);
 		if ( '' !== $line_label ) {
@@ -452,10 +463,8 @@ class EWCF_Submit {
 		);
 
 		$headers = array( 'Content-Type: text/plain; charset=UTF-8' );
-		if ( '' !== $safe_nm ) {
-			$headers[] = 'Reply-To: ' . $safe_nm . ' <' . $email . '>';
-		} else {
-			$headers[] = 'Reply-To: ' . $email;
+		if ( is_email( $email ) ) {
+			$headers[] = '' !== $safe_nm ? 'Reply-To: ' . $safe_nm . ' <' . $email . '>' : 'Reply-To: ' . $email;
 		}
 		wp_mail( $to, $subject, implode( "\n", $lines ), $headers );
 	}
