@@ -1,0 +1,109 @@
+name: Deploy to All-Inkl Repository Server
+
+on:
+  push:
+    branches:
+      - main
+    # The plugin lives in ./ew-contact-form. Changes outside of it
+    # (README.md, .github, ...) never reach the package, so they never release.
+    paths:
+      - 'ew-contact-form/**'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set plugin slug
+        run: |
+          # Must match the plugin folder, the main plugin file and the Update URI.
+          SLUG="ew-contact-form"
+          test -f "${SLUG}/${SLUG}.php" || { echo "::error::${SLUG}/${SLUG}.php not found"; exit 1; }
+          echo "PLUGIN_SLUG=${SLUG}" >> $GITHUB_ENV
+
+      - name: Create plugin ZIP
+        run: |
+          mkdir -p build
+          # Only the plugin subfolder is packaged. The excludes are a safety net
+          # in case repo-internal files ever end up inside it.
+          rsync -av --exclude='.git' --exclude='.github' \
+                     --exclude='node_modules' --exclude='.gitignore' \
+                     --exclude='build' --exclude='*.zip' \
+                     --exclude='CLAUDE.md' --exclude='tests' \
+                     --exclude='docs' \
+                     ${{ env.PLUGIN_SLUG }}/ build/${{ env.PLUGIN_SLUG }}/
+          cd build
+          zip -r "../${{ env.PLUGIN_SLUG }}.zip" ${{ env.PLUGIN_SLUG }}/
+          cd ..
+
+      # Guards the exclude list above. A forgotten exclude is invisible here
+      # and only surfaces on a customer site, where the file is already
+      # deployed — so the package is inspected before anything is uploaded and
+      # the deploy fails loudly instead of shipping repo-internal files.
+      #
+      # Matches whole PATH COMPONENTS, not substrings: a vendor directory
+      # called 'latest' or a file named 'attests.php' must not fail the build.
+      - name: Verify repo-internal files are not in the package
+        run: |
+          FOUND=$(unzip -Z1 "${{ env.PLUGIN_SLUG }}.zip" | awk -F/ '
+            {
+              for (i = 1; i <= NF; i++) {
+                if ($i == "CLAUDE.md" || $i == "tests" || $i == "docs" || $i == ".github" || $i == ".gitignore") {
+                  print
+                  break
+                }
+              }
+            }')
+
+          if [ -n "$FOUND" ]; then
+            echo "::error::Repo-internal entries found in ${{ env.PLUGIN_SLUG }}.zip — nothing was uploaded."
+            echo "The following entries must not be in the shipped package:"
+            echo "$FOUND" | sed 's/^/  /'
+            echo "Add the missing --exclude to the 'Create plugin ZIP' step (and to the local build recipe in README.md)."
+            exit 1
+          fi
+
+          echo "Package is clean: no CLAUDE.md, tests/, docs/, .github or .gitignore."
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan w013076f.kasserver.com >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Archive existing ZIP on server
+        run: |
+          SLUG="${{ env.PLUGIN_SLUG }}"
+          ssh -i ~/.ssh/id_ed25519 ssh-w013076f@w013076f.kasserver.com bash << ENDSSH
+            PACKAGES="/www/htdocs/w013076f/repository.ewerkstatt.com/packages"
+            ARCHIVE="/www/htdocs/w013076f/repository.ewerkstatt.com/archive"
+            ZIP="\${PACKAGES}/${SLUG}.zip"
+            if [ -f "\$ZIP" ]; then
+              mkdir -p "\$ARCHIVE"
+              OLD_VER=\$(unzip -p "\$ZIP" "*/${SLUG}.php" 2>/dev/null | grep -m1 "Version:" | sed "s/.*Version:[[:space:]]*//" | tr -d "\r")
+              if [ -n "\$OLD_VER" ]; then
+                mv "\$ZIP" "\${ARCHIVE}/${SLUG}-\${OLD_VER}.zip"
+                echo "Archived: ${SLUG}-\${OLD_VER}.zip"
+              else
+                mv "\$ZIP" "\${ARCHIVE}/${SLUG}-unknown.zip"
+                echo "Archived: ${SLUG}-unknown.zip"
+              fi
+            else
+              echo "No existing ZIP found, skipping archive"
+            fi
+          ENDSSH
+
+      - name: Upload to repository server
+        run: |
+          rsync -avz \
+            -e "ssh -i ~/.ssh/id_ed25519" \
+            ${{ env.PLUGIN_SLUG }}.zip \
+            ssh-w013076f@w013076f.kasserver.com:/www/htdocs/w013076f/repository.ewerkstatt.com/packages/
+
+      - name: Cleanup
+        run: rm -rf ~/.ssh

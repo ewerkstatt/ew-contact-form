@@ -159,6 +159,14 @@ class EWCF_Submit {
 		$phone   = isset( $p['phone'] ) ? self::clean_line( $p['phone'], 40 ) : '';
 		$message = isset( $p['message'] ) ? self::clean_text( $p['message'], 5000 ) : '';
 
+		// Zusatzfeld (Textzeile, optional aktivierbar, optional Pflicht).
+		$line_label = '';
+		$line_value = '';
+		if ( ! empty( $form['line_enabled'] ) ) {
+			$line_label = (string) $form['line_label'];
+			$line_value = isset( $p['line'] ) ? self::clean_line( $p['line'], 190 ) : '';
+		}
+
 		$errors = array();
 		if ( mb_strlen( $name ) < 2 ) {
 			$errors[] = 'Bitte geben Sie Ihren Namen an.';
@@ -168,6 +176,9 @@ class EWCF_Submit {
 		}
 		if ( '' !== $phone && 1 !== preg_match( '/^[0-9+()\/\-.\s]{5,40}$/', $phone ) ) {
 			$errors[] = 'Die Telefonnummer enthält ungültige Zeichen.';
+		}
+		if ( '' !== $line_label && ! empty( $form['line_required'] ) && '' === $line_value ) {
+			$errors[] = sprintf( 'Bitte füllen Sie das Feld „%s“ aus.', $line_label );
 		}
 		if ( mb_strlen( $message ) < 10 ) {
 			$errors[] = 'Bitte beschreiben Sie Ihr Anliegen in einigen Worten.';
@@ -229,6 +240,8 @@ class EWCF_Submit {
 				'name'        => $name,
 				'email'       => $email,
 				'phone'       => $phone,
+				'line_label'  => $line_label,
+				'line_value'  => $line_value,
 				'items'       => $items_text,
 				'items_label' => $items_label,
 				'items_field' => $items_field,
@@ -243,7 +256,7 @@ class EWCF_Submit {
 
 		set_transient( $key, $count + 1, HOUR_IN_SECONDS );
 
-		self::notify( $id, $form, $name, $email, $phone, $items_label, $items_text, $message, count( $stored ) );
+		self::notify( $id, $form, $name, $email, $phone, $line_label, $line_value, $items_label, $items_text, $message, count( $stored ) );
 
 		return new WP_REST_Response(
 			array(
@@ -400,7 +413,7 @@ class EWCF_Submit {
 	 * Benachrichtigung
 	 * ------------------------------------------------------------- */
 
-	private static function notify( $id, array $form, $name, $email, $phone, $items_label, $items_text, $message, $file_count ) {
+	private static function notify( $id, array $form, $name, $email, $phone, $line_label, $line_value, $items_label, $items_text, $message, $file_count ) {
 		$to = (string) $form['recipient'];
 		if ( ! is_email( $to ) ) {
 			$to = get_option( 'admin_email' );
@@ -415,6 +428,9 @@ class EWCF_Submit {
 			'E-Mail: ' . $email,
 			'Telefon: ' . ( '' !== $phone ? $phone : '-' ),
 		);
+		if ( '' !== $line_label ) {
+			$lines[] = $line_label . ': ' . ( '' !== $line_value ? $line_value : '-' );
+		}
 		if ( '' !== $items_label ) {
 			$lines[] = $items_label . ': ' . ( '' !== $items_text ? $items_text : '-' );
 		}

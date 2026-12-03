@@ -5,7 +5,8 @@ WordPress-Plugin der E-Werkstatt e.U.: Kontaktformular mit optionalem Datei-Uplo
 ## Funktionen
 
 - Shortcode `[ew_contact_form]` (dunkler Hintergrund) und `[ew_contact_form theme="light"]`
-- Felder: Name, E-Mail, Telefon (optional), Auswahlfeld (optional), Nachricht, Dateien (optional), Datenschutzhinweis ohne Checkbox
+- Felder: Name, E-Mail und Telefon (optional) nebeneinander, Zusatzfeld (optional), Auswahlfeld (optional), Nachricht, Dateien (optional), Datenschutzhinweis ohne Checkbox
+- **Zusatzfeld:** Textzeile unter E-Mail/Telefon mit frei wählbarer Bezeichnung (z. B. „Betreff“), optional als Pflichtfeld
 - **Auswahlfeld:** Bezeichnung und Feldname einstellbar, Möglichkeiten zeilenweise in einem Textfeld, Mehrfach- oder Einfachauswahl, immer optional. Leere Liste = Feld wird nicht angezeigt
 - **Datei-Upload:** standardmäßig aus. Einstellbar: max. Größe je Datei, max. Anzahl, erlaubte Formate (JPG, PNG, WEBP, GIF, PDF)
 - Anfragen werden in der Datenbank gespeichert (Backend: Menü „EW Contact Form“) und nach der eingestellten Frist (Standard 120 Tage) samt Dateien per WP-Cron gelöscht

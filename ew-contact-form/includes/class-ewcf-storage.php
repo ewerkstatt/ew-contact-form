@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class EWCF_Storage {
 
-	const DB_VERSION = '1';
+	const DB_VERSION = '2';
 	const CRON_HOOK  = 'ewcf_daily_cleanup';
 	const DIR_NAME   = 'ew-contact-form';
 
@@ -62,6 +62,8 @@ class EWCF_Storage {
 			name varchar(120) NOT NULL,
 			email varchar(190) NOT NULL,
 			phone varchar(50) NOT NULL DEFAULT '',
+			line_label varchar(80) NOT NULL DEFAULT '',
+			line_value varchar(190) NOT NULL DEFAULT '',
 			items varchar(1000) NOT NULL DEFAULT '',
 			items_label varchar(80) NOT NULL DEFAULT '',
 			items_field varchar(40) NOT NULL DEFAULT '',
@@ -141,6 +143,8 @@ class EWCF_Storage {
 				'name'        => $data['name'],
 				'email'       => $data['email'],
 				'phone'       => $data['phone'],
+				'line_label'  => $data['line_label'],
+				'line_value'  => $data['line_value'],
 				'items'       => $data['items'],
 				'items_label' => $data['items_label'],
 				'items_field' => $data['items_field'],
@@ -148,7 +152,7 @@ class EWCF_Storage {
 				'files'       => wp_json_encode( array_values( $data['files'] ) ),
 				'is_read'     => 0,
 			),
-			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d' )
+			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d' )
 		);
 		return $ok ? (int) $wpdb->insert_id : false;
 	}

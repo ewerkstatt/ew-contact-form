@@ -3,7 +3,7 @@ Contributors: ewerkstatt
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPL-2.0-or-later
 
 Kontaktformular mit optionalem Datei-Upload und frei konfigurierbarem Auswahlfeld. Speichert Anfragen im Backend und löscht sie nach einer einstellbaren Frist.
@@ -20,6 +20,10 @@ Shortcode: [ew_contact_form] (dunkler Hintergrund) oder [ew_contact_form theme="
 * dataLayer-Event mit gehashten Nutzerdaten für erweiterte Conversions
 
 == Changelog ==
+
+= 1.1.0 =
+* Layout: Name in der ersten Zeile, E-Mail und Telefon (je halbe Breite) in der zweiten
+* Optionales Zusatzfeld (Textzeile) mit frei wählbarer Bezeichnung, optional als Pflichtfeld
 
 = 1.0.0 =
 * Erste Version, basierend auf dem Anfrageformular-Plugin der E-Werkstatt

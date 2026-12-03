@@ -192,6 +192,7 @@
 				['E-Mail', info.email],
 				['Telefon', info.phone]
 			];
+			if (cfg.line && cfg.line.enabled) { rows.push([cfg.line.label, info.line]); }
 			if (cfg.items && cfg.items.enabled) { rows.push([cfg.items.label, info.items]); }
 			rows.push(['Nachricht', info.message]);
 			rows.forEach(function (row) {
@@ -248,6 +249,7 @@
 				message: form.elements.message.value.trim(),
 				email: form.elements.email.value,
 				phone: form.elements.phone.value,
+				line: form.elements.line ? form.elements.line.value.trim() : '',
 				files: files.slice(),
 				items: Array.prototype.map.call(form.querySelectorAll('[data-ewcf-item]:checked'), function (c) { return c.value; }).join(', ')
 			};

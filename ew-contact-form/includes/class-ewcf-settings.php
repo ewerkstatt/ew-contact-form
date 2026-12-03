@@ -40,7 +40,7 @@ class EWCF_Settings {
 
 	/** Feldnamen, die das Plugin selbst verwendet. */
 	public static function reserved_names() {
-		return array( 'name', 'email', 'phone', 'message', 'website', 'token', 'files', 'form_id', 'action', 'cf-turnstile-response' );
+		return array( 'name', 'email', 'phone', 'message', 'website', 'token', 'files', 'form_id', 'action', 'line', 'cf-turnstile-response' );
 	}
 
 	/* ---------------------------------------------------------------
@@ -53,6 +53,9 @@ class EWCF_Settings {
 			'subject'          => 'Neue Anfrage über die Website',
 			'success_message'  => 'Vielen Dank, Ihre Anfrage ist bei uns eingegangen. Wir melden uns so rasch wie möglich bei Ihnen.',
 			'message_hint'     => '',
+			'line_enabled'     => 0,
+			'line_label'       => 'Betreff',
+			'line_required'    => 0,
 			'items_label'      => 'Ihr Anliegen',
 			'items_name'       => '',
 			'items_list'       => '',
@@ -270,6 +273,9 @@ class EWCF_Settings {
 			'subject'          => self::line( isset( $f['subject'] ) ? $f['subject'] : '', 150, $d['subject'] ),
 			'success_message'  => self::line( isset( $f['success_message'] ) ? $f['success_message'] : '', 300, $d['success_message'] ),
 			'message_hint'     => self::line( isset( $f['message_hint'] ) ? $f['message_hint'] : '', 300 ),
+			'line_enabled'     => empty( $f['line_enabled'] ) ? 0 : 1,
+			'line_label'       => self::line( isset( $f['line_label'] ) ? $f['line_label'] : '', 80, $d['line_label'] ),
+			'line_required'    => empty( $f['line_required'] ) ? 0 : 1,
 			'items_label'      => self::line( isset( $f['items_label'] ) ? $f['items_label'] : '', 80, $d['items_label'] ),
 			'items_name'       => $name,
 			'items_list'       => implode( "\n", $list ),

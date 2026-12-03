@@ -131,6 +131,9 @@ class EWCF_Admin {
 				<tr><th>Name</th><td><?php echo esc_html( $row['name'] ); ?></td></tr>
 				<tr><th>E-Mail</th><td><a href="mailto:<?php echo esc_attr( $row['email'] ); ?>"><?php echo esc_html( $row['email'] ); ?></a></td></tr>
 				<tr><th>Telefon</th><td><?php echo '' !== $row['phone'] ? '<a href="tel:' . esc_attr( preg_replace( '/[^0-9+]/', '', $row['phone'] ) ) . '">' . esc_html( $row['phone'] ) . '</a>' : '–'; ?></td></tr>
+				<?php if ( '' !== $row['line_label'] ) : ?>
+					<tr><th><?php echo esc_html( $row['line_label'] ); ?></th><td><?php echo '' !== $row['line_value'] ? esc_html( $row['line_value'] ) : '–'; ?></td></tr>
+				<?php endif; ?>
 				<?php if ( '' !== $row['items_label'] ) : ?>
 					<tr><th><?php echo esc_html( $row['items_label'] ); ?></th><td><?php echo '' !== $row['items'] ? esc_html( $row['items'] ) : '–'; ?></td></tr>
 				<?php endif; ?>
@@ -280,6 +283,23 @@ class EWCF_Admin {
 						<th><label for="ewcf_msghint">Hinweis unter der Nachricht</label></th>
 						<td><input type="text" class="large-text" id="ewcf_msghint" name="<?php echo esc_attr( $base ); ?>[message_hint]" value="<?php echo esc_attr( $f['message_hint'] ); ?>" maxlength="300">
 						<p class="description">Optional. Leer = kein Hinweis.</p></td>
+					</tr>
+				</table>
+
+				<h2 class="title">Zusatzfeld (Textzeile)</h2>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th>Feld</th>
+						<td><label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[line_enabled]" value="1" <?php checked( ! empty( $f['line_enabled'] ) ); ?>> Zusatzfeld unter E-Mail und Telefon anzeigen</label></td>
+					</tr>
+					<tr>
+						<th><label for="ewcf_line_label">Bezeichnung</label></th>
+						<td><input type="text" class="regular-text" id="ewcf_line_label" name="<?php echo esc_attr( $base ); ?>[line_label]" value="<?php echo esc_attr( $f['line_label'] ); ?>" maxlength="80">
+						<p class="description">z. B. „Betreff“.</p></td>
+					</tr>
+					<tr>
+						<th>Pflichtfeld</th>
+						<td><label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[line_required]" value="1" <?php checked( ! empty( $f['line_required'] ) ); ?>> Das Feld muss ausgefüllt werden</label></td>
 					</tr>
 				</table>
 
