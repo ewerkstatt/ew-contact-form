@@ -11,7 +11,7 @@ WordPress-Plugin der E-Werkstatt e.U.: Kontaktformular mit optionalem Datei-Uplo
 - **Auswahlfeld:** Bezeichnung und Feldname einstellbar, Möglichkeiten zeilenweise in einem Textfeld, Mehrfach- oder Einfachauswahl, immer optional. Leere Liste = Feld wird nicht angezeigt
 - **Datei-Upload:** standardmäßig aus. Einstellbar: max. Größe je Datei, max. Anzahl, erlaubte Formate (JPG, PNG, WEBP, GIF, PDF)
 - Anfragen werden in der Datenbank gespeichert (Backend: Menü „EW Contact Form“) und nach der eingestellten Frist (Standard 120 Tage) samt Dateien per WP-Cron gelöscht
-- Benachrichtigung per E-Mail (Empfänger und Betreff einstellbar)
+- Benachrichtigung per E-Mail (Empfänger und Betreff einstellbar) mit **Ansichtslink**: Die Anfrage samt Fotos ist ohne WordPress-Login abrufbar, mobil optimiert (Vorschaubilder, Lightbox mit Wischen, Anrufen- und E-Mail-Button). In der Detailansicht im Backend lässt sich die Benachrichtigung per Button erneut senden (Betreff mit Präfix „[Erneut gesendet]“). In der Anfragenliste lassen sich Einträge auswählen und per „Mehrfachbearbeitung“ gesammelt löschen
 - Integration in WordPress-Datenschutzwerkzeuge (Export, Löschung, Textvorschlag)
 - Vorbereitet für mehrere Formulare: Einstellungen je Formular-ID, Shortcode-Attribut `id`, Spalte `form_id`. Derzeit gibt es nur das Formular `default`
 
@@ -23,6 +23,7 @@ WordPress-Plugin der E-Werkstatt e.U.: Kontaktformular mit optionalem Datei-Uplo
 - Uploads: MIME-Prüfung am Dateiinhalt, nur aktivierte Formate, `getimagesize`-Abgleich, Pixelgrenze, Neu-Kodierung der Bilder (entfernt EXIF/GPS), PDF-Kopfprüfung, zufällige Dateinamen, feste Endungen
 - Dateien liegen in `wp-content/uploads/ew-contact-form/` mit `.htaccess`-Sperre und werden nur über das Backend (Rechteprüfung + Nonce) ausgeliefert, PDFs als Download
 - Keine IP-Adressen in der Datenbank
+- **Ansichtslink** (`/?ewcf_view=<token>`): zufälliger 256-Bit-Token je Anfrage, gilt bis zur automatischen Löschung (Aufbewahrungsdauer), danach 404. Seite und Dateien kommen nur über diesen Handler, Header `noindex`, `no-referrer`, `no-store`, strikte CSP. Das Upload-Verzeichnis bleibt gesperrt. Vorschau (480 px) und Anzeigegröße (1600 px) werden beim ersten Abruf erzeugt und mit der Anfrage gelöscht. Wer den Link kennt, sieht die Anfrage: Link nur an den Empfänger weitergeben
 
 ### Nginx
 

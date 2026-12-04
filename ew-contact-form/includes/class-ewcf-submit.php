@@ -245,6 +245,7 @@ class EWCF_Submit {
 
 		// 8. Speichern.
 		$items_text = implode( ', ', $items );
+		$view_token = EWCF_Storage::new_token();
 		$id         = EWCF_Storage::insert(
 			array(
 				'form_id'     => $form_id,
@@ -258,6 +259,7 @@ class EWCF_Submit {
 				'items_field' => $items_field,
 				'message'     => $message,
 				'files'       => $stored,
+				'view_token'  => $view_token,
 			)
 		);
 		if ( ! $id ) {
@@ -267,7 +269,7 @@ class EWCF_Submit {
 
 		set_transient( $key, $count + 1, HOUR_IN_SECONDS );
 
-		self::notify( $id, $form, $name, $email, $phone, $line_label, $line_value, $items_label, $items_text, $message, count( $stored ) );
+		self::notify( $id, $form, $name, $email, $phone, $line_label, $line_value, $items_label, $items_text, $message, count( $stored ), $view_token );
 
 		return new WP_REST_Response(
 			array(
@@ -424,12 +426,12 @@ class EWCF_Submit {
 	 * Benachrichtigung
 	 * ------------------------------------------------------------- */
 
-	private static function notify( $id, array $form, $name, $email, $phone, $line_label, $line_value, $items_label, $items_text, $message, $file_count ) {
+	private static function notify( $id, array $form, $name, $email, $phone, $line_label, $line_value, $items_label, $items_text, $message, $file_count, $view_token, $resent = false ) {
 		$to = (string) $form['recipient'];
 		if ( ! is_email( $to ) ) {
 			$to = get_option( 'admin_email' );
 		}
-		$subject = (string) $form['subject'];
+		$subject = ( $resent ? '[Erneut gesendet] ' : '' ) . (string) $form['subject'];
 		$safe_nm = trim( str_replace( array( '"', '<', '>', ',', ';' ), '', $name ) );
 
 		$lines = array(
@@ -455,7 +457,10 @@ class EWCF_Submit {
 				'Nachricht:',
 				$message,
 				'',
-				'Anfrage im Backend ansehen (Dateien nur dort abrufbar):',
+				'Anfrage mit allen Dateien ansehen (ohne Login, auch am Smartphone):',
+				EWCF_View::url( $view_token ),
+				'',
+				'Im WordPress-Backend (Login nötig):',
 				admin_url( 'admin.php?page=ewcf&view=' . (int) $id ),
 				'',
 				sprintf( 'Die Anfrage wird nach %d Tagen automatisch gelöscht.', EWCF_Settings::retention_days() ),
@@ -466,6 +471,29 @@ class EWCF_Submit {
 		if ( is_email( $email ) ) {
 			$headers[] = '' !== $safe_nm ? 'Reply-To: ' . $safe_nm . ' <' . $email . '>' : 'Reply-To: ' . $email;
 		}
-		wp_mail( $to, $subject, implode( "\n", $lines ), $headers );
+		return wp_mail( $to, $subject, implode( "\n", $lines ), $headers );
+	}
+
+	/** Benachrichtigung zu einer gespeicherten Anfrage erneut senden (Backend-Button). */
+	public static function resend( array $row ) {
+		$form = EWCF_Settings::form( $row['form_id'] );
+		if ( ! $form ) {
+			$form = EWCF_Settings::form( EWCF_Settings::DEFAULT_FORM );
+		}
+		return (bool) self::notify(
+			(int) $row['id'],
+			$form,
+			$row['name'],
+			$row['email'],
+			$row['phone'],
+			$row['line_label'],
+			$row['line_value'],
+			$row['items_label'],
+			$row['items'],
+			$row['message'],
+			count( EWCF_Storage::decode_files( $row['files'] ) ),
+			EWCF_Storage::ensure_token( $row ),
+			true
+		);
 	}
 }

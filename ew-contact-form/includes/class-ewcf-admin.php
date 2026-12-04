@@ -22,6 +22,8 @@ class EWCF_Admin {
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_post_ewcf_delete', array( __CLASS__, 'handle_delete' ) );
 		add_action( 'admin_post_ewcf_file', array( __CLASS__, 'handle_file' ) );
+		add_action( 'admin_post_ewcf_resend', array( __CLASS__, 'handle_resend' ) );
+		add_action( 'admin_post_ewcf_bulk', array( __CLASS__, 'handle_bulk' ) );
 	}
 
 	public static function menu() {
@@ -62,17 +64,32 @@ class EWCF_Admin {
 		?>
 		<div class="wrap">
 			<h1>Anfragen</h1>
-			<?php if ( isset( $_GET['deleted'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
-				<div class="notice notice-success is-dismissible"><p>Anfrage gelöscht.</p></div>
+			<?php $deleted = isset( $_GET['deleted'] ) ? absint( $_GET['deleted'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+			<?php if ( $deleted ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( 1 === $deleted ? 'Anfrage gelöscht.' : $deleted . ' Anfragen gelöscht.' ); ?></p></div>
 			<?php endif; ?>
 			<p>Anfragen werden <?php echo esc_html( EWCF_Settings::retention_days() ); ?> Tage nach Eingang automatisch samt Dateien gelöscht.</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="var f=this;if(!f.bulk_action.value){return false;}if(!f.querySelector('tbody input[type=checkbox]:checked')){alert('Bitte zuerst Einträge auswählen.');return false;}return confirm('Ausgewählte Anfragen samt Dateien endgültig löschen?');">
+			<input type="hidden" name="action" value="ewcf_bulk">
+			<?php wp_nonce_field( 'ewcf_bulk' ); ?>
+			<div class="tablenav top">
+				<div class="alignleft actions bulkactions">
+					<label for="ewcf-bulk-action" class="screen-reader-text">Mehrfachbearbeitung</label>
+					<select name="bulk_action" id="ewcf-bulk-action">
+						<option value="">Mehrfachbearbeitung</option>
+						<option value="delete">Löschen</option>
+					</select>
+					<button type="submit" class="button action">Übernehmen</button>
+				</div>
+			</div>
 			<table class="widefat striped">
 				<thead><tr>
+					<td class="manage-column column-cb check-column"><input type="checkbox" aria-label="Alle auswählen"></td>
 					<th>Eingang</th><th>Name</th><th>E-Mail</th><th>Auswahl</th><th>Dateien</th><th>Löschung am</th>
 				</tr></thead>
 				<tbody>
 				<?php if ( ! $rows ) : ?>
-					<tr><td colspan="6">Noch keine Anfragen.</td></tr>
+					<tr><td colspan="7">Noch keine Anfragen.</td></tr>
 				<?php endif; ?>
 				<?php foreach ( $rows as $r ) : ?>
 					<?php
@@ -80,7 +97,8 @@ class EWCF_Admin {
 					$files = EWCF_Storage::decode_files( $r['files'] );
 					?>
 					<tr>
-						<td><?php echo esc_html( self::fmt( strtotime( $r['created_at'] . ' UTC' ) ) ); ?></td>
+						<th scope="row" class="check-column"><input type="checkbox" name="ids[]" value="<?php echo esc_attr( (int) $r['id'] ); ?>" aria-label="Anfrage von <?php echo esc_attr( $r['name'] ); ?> auswählen"></th>
+						<td><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( self::fmt( strtotime( $r['created_at'] . ' UTC' ) ) ); ?></a></td>
 						<td><a href="<?php echo esc_url( $url ); ?>"><?php echo $r['is_read'] ? '' : '<strong>'; echo esc_html( $r['name'] ); echo $r['is_read'] ? '' : '</strong>'; ?></a></td>
 						<td><?php echo esc_html( $r['email'] ); ?></td>
 						<td><?php echo esc_html( $r['items'] ); ?></td>
@@ -90,6 +108,7 @@ class EWCF_Admin {
 				<?php endforeach; ?>
 				</tbody>
 			</table>
+			</form>
 			<?php
 			$links = paginate_links(
 				array(
@@ -124,9 +143,17 @@ class EWCF_Admin {
 		<div class="wrap">
 			<h1>Anfrage von <?php echo esc_html( $row['name'] ); ?></h1>
 			<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE ) ); ?>">&larr; Zurück zur Liste</a></p>
+			<?php if ( isset( $_GET['resent'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+				<?php if ( '1' === $_GET['resent'] ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+					<div class="notice notice-success is-dismissible"><p>Benachrichtigung wurde erneut gesendet.</p></div>
+				<?php else : ?>
+					<div class="notice notice-error is-dismissible"><p>Die E-Mail konnte nicht gesendet werden. Bitte die Mail-Einstellungen der Website prüfen.</p></div>
+				<?php endif; ?>
+			<?php endif; ?>
 			<table class="form-table" role="presentation">
 				<tr><th>Eingang</th><td><?php echo esc_html( self::fmt( strtotime( $row['created_at'] . ' UTC' ) ) ); ?></td></tr>
 				<tr><th>Löschung am</th><td><?php echo esc_html( self::fmt( EWCF_Storage::expires_at( $row['created_at'] ), true ) ); ?></td></tr>
+				<tr><th>Ansichtslink</th><td><input type="text" readonly class="large-text code" value="<?php echo esc_attr( EWCF_View::url( EWCF_Storage::ensure_token( $row ) ) ); ?>" onclick="this.select()"><p class="description">Ohne Login abrufbar, gültig bis zur automatischen Löschung. Wie in der Benachrichtigungs-Mail.</p></td></tr>
 				<tr><th>Formular</th><td><?php echo esc_html( $row['form_id'] ); ?></td></tr>
 				<tr><th>Name</th><td><?php echo esc_html( $row['name'] ); ?></td></tr>
 				<tr><th>E-Mail</th><td><?php echo '' !== $row['email'] ? '<a href="mailto:' . esc_attr( $row['email'] ) . '">' . esc_html( $row['email'] ) . '</a>' : '–'; ?></td></tr>
@@ -155,7 +182,13 @@ class EWCF_Admin {
 					</td></tr>
 				<?php endif; ?>
 			</table>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('Diese Anfrage samt Dateien endgültig löschen?');">
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin-right:16px">
+				<input type="hidden" name="action" value="ewcf_resend">
+				<input type="hidden" name="id" value="<?php echo esc_attr( (int) $id ); ?>">
+				<?php wp_nonce_field( 'ewcf_resend_' . (int) $id ); ?>
+				<button type="submit" class="button button-primary">Benachrichtigung erneut senden</button>
+			</form>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block" onsubmit="return confirm('Diese Anfrage samt Dateien endgültig löschen?');">
 				<input type="hidden" name="action" value="ewcf_delete">
 				<input type="hidden" name="id" value="<?php echo esc_attr( (int) $id ); ?>">
 				<?php wp_nonce_field( 'ewcf_delete_' . (int) $id ); ?>
@@ -191,6 +224,57 @@ class EWCF_Admin {
 		check_admin_referer( 'ewcf_delete_' . $id );
 		EWCF_Storage::delete( $id );
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE . '&deleted=1' ) );
+		exit;
+	}
+
+	/** Mehrfachbearbeitung in der Anfragenliste (derzeit: Löschen). */
+	public static function handle_bulk() {
+		if ( ! current_user_can( self::cap() ) ) {
+			wp_die( esc_html__( 'Keine Berechtigung.', 'ew-contact-form' ), 403 );
+		}
+		check_admin_referer( 'ewcf_bulk' );
+		$action = isset( $_POST['bulk_action'] ) ? sanitize_key( wp_unslash( $_POST['bulk_action'] ) ) : '';
+		$ids    = isset( $_POST['ids'] ) && is_array( $_POST['ids'] ) ? array_map( 'absint', wp_unslash( $_POST['ids'] ) ) : array();
+		$ids    = array_slice( array_values( array_unique( array_filter( $ids ) ) ), 0, 200 );
+		$count  = 0;
+		if ( 'delete' === $action ) {
+			foreach ( $ids as $id ) {
+				if ( EWCF_Storage::delete( $id ) ) {
+					++$count;
+				}
+			}
+		}
+		$args = array( 'page' => self::PAGE );
+		if ( $count ) {
+			$args['deleted'] = $count;
+		}
+		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
+		exit;
+	}
+
+	/** Sendet die Benachrichtigungs-Mail zu einer Anfrage erneut an den eingestellten Empfänger. */
+	public static function handle_resend() {
+		if ( ! current_user_can( self::cap() ) ) {
+			wp_die( esc_html__( 'Keine Berechtigung.', 'ew-contact-form' ), 403 );
+		}
+		$id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		check_admin_referer( 'ewcf_resend_' . $id );
+		$row = EWCF_Storage::get( $id );
+		if ( ! $row ) {
+			wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE ) );
+			exit;
+		}
+		$ok = EWCF_Submit::resend( $row );
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'   => self::PAGE,
+					'view'   => $id,
+					'resent' => $ok ? 1 : 0,
+				),
+				admin_url( 'admin.php' )
+			)
+		);
 		exit;
 	}
 

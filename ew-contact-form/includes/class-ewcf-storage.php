@@ -9,7 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class EWCF_Storage {
 
-	const DB_VERSION = '2';
+	const DB_VERSION = '3';
+	const THUMB_EDGE = 480;  // Vorschau im Raster.
+	const VIEW_EDGE  = 1600; // Anzeige in der Lightbox (spart mobile Daten).
 	const CRON_HOOK  = 'ewcf_daily_cleanup';
 	const DIR_NAME   = 'ew-contact-form';
 
@@ -69,11 +71,13 @@ class EWCF_Storage {
 			items_field varchar(40) NOT NULL DEFAULT '',
 			message text NOT NULL,
 			files text NOT NULL,
+			view_token varchar(64) NOT NULL DEFAULT '',
 			is_read tinyint(1) unsigned NOT NULL DEFAULT 0,
 			PRIMARY KEY  (id),
 			KEY created_at (created_at),
 			KEY email (email),
-			KEY form_id (form_id)
+			KEY form_id (form_id),
+			KEY view_token (view_token)
 		) {$charset};";
 		dbDelta( $sql );
 		update_option( 'ewcf_db_version', self::DB_VERSION, false );
@@ -119,16 +123,89 @@ class EWCF_Storage {
 
 	public static function delete_files( array $names ) {
 		foreach ( $names as $name ) {
-			$path = self::file_path( $name );
-			if ( $path && is_file( $path ) ) {
-				wp_delete_file( $path );
+			$paths = array( self::file_path( $name ), self::variant_path( $name, 't' ), self::variant_path( $name, 'v' ) );
+			foreach ( $paths as $path ) {
+				if ( $path && is_file( $path ) ) {
+					wp_delete_file( $path );
+				}
 			}
 		}
+	}
+
+	/** Pfad einer verkleinerten Variante ('t' = Vorschau, 'v' = Anzeige). Nur für Bilder. */
+	public static function variant_path( $name, $suffix ) {
+		if ( ! self::valid_filename( $name ) || 'pdf' === pathinfo( $name, PATHINFO_EXTENSION ) || ! in_array( $suffix, array( 't', 'v' ), true ) ) {
+			return '';
+		}
+		return self::upload_dir() . '/' . pathinfo( $name, PATHINFO_FILENAME ) . '-' . $suffix . '.jpg';
+	}
+
+	/**
+	 * Liefert die verkleinerte Variante eines Bildes und erzeugt sie beim ersten Abruf.
+	 * Ist das Original nicht größer als die Zielgröße, wird das Original verwendet.
+	 *
+	 * @return array|null array( 'path' => string ) oder null.
+	 */
+	public static function ensure_variant( $name, $suffix ) {
+		$src = self::file_path( $name );
+		$dst = self::variant_path( $name, $suffix );
+		if ( ! $src || ! $dst || ! is_file( $src ) ) {
+			return null;
+		}
+		if ( is_file( $dst ) ) {
+			return array( 'path' => $dst );
+		}
+		$edge   = 't' === $suffix ? self::THUMB_EDGE : self::VIEW_EDGE;
+		$editor = wp_get_image_editor( $src );
+		if ( is_wp_error( $editor ) ) {
+			return null;
+		}
+		$size = $editor->get_size();
+		if ( 'v' === $suffix && max( $size['width'], $size['height'] ) <= $edge ) {
+			return array( 'path' => $src ); // Original ist bereits klein genug.
+		}
+		$editor->resize( $edge, $edge, false );
+		$editor->set_quality( 't' === $suffix ? 75 : 82 );
+		$saved = $editor->save( $dst, 'image/jpeg' );
+		if ( is_wp_error( $saved ) || ! is_file( $dst ) ) {
+			return null;
+		}
+		chmod( $dst, 0640 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod
+		return array( 'path' => $dst );
 	}
 
 	/* ---------------------------------------------------------------
 	 * Datensätze
 	 * ------------------------------------------------------------- */
+
+	/** Zufälliger 256-Bit-Token (64 Hex-Zeichen) für den öffentlichen Ansichtslink. */
+	public static function new_token() {
+		return bin2hex( random_bytes( 32 ) );
+	}
+
+	public static function valid_token( $token ) {
+		return is_string( $token ) && 1 === preg_match( '/^[a-f0-9]{64}$/', $token );
+	}
+
+	public static function get_by_token( $token ) {
+		global $wpdb;
+		if ( ! self::valid_token( $token ) ) {
+			return null;
+		}
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE view_token = %s', $token ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return $row ? $row : null;
+	}
+
+	/** Token einer Anfrage; für ältere Anfragen ohne Token wird er bei Bedarf erzeugt. */
+	public static function ensure_token( array $row ) {
+		global $wpdb;
+		if ( self::valid_token( $row['view_token'] ) ) {
+			return $row['view_token'];
+		}
+		$token = self::new_token();
+		$wpdb->update( self::table(), array( 'view_token' => $token ), array( 'id' => (int) $row['id'] ), array( '%s' ), array( '%d' ) );
+		return $token;
+	}
 
 	/**
 	 * @return int|false Insert-ID.
@@ -150,9 +227,10 @@ class EWCF_Storage {
 				'items_field' => $data['items_field'],
 				'message'     => $data['message'],
 				'files'       => wp_json_encode( array_values( $data['files'] ) ),
+				'view_token'  => $data['view_token'],
 				'is_read'     => 0,
 			),
-			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d' )
+			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d' )
 		);
 		return $ok ? (int) $wpdb->insert_id : false;
 	}
@@ -212,12 +290,13 @@ class EWCF_Storage {
 		$known = array();
 		foreach ( (array) $wpdb->get_col( 'SELECT files FROM ' . self::table() ) as $json ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 			foreach ( self::decode_files( $json ) as $f ) {
-				$known[ $f ] = true;
+				$known[ pathinfo( $f, PATHINFO_FILENAME ) ] = true;
 			}
 		}
 		foreach ( (array) glob( $dir . '/*' ) as $path ) {
 			$base = basename( $path );
-			if ( self::valid_filename( $base ) && ! isset( $known[ $base ] ) && filemtime( $path ) < time() - 2 * DAY_IN_SECONDS ) {
+			// Originale und deren Vorschau-Varianten (-t / -v).
+			if ( 1 === preg_match( '/^([a-f0-9]{32})(?:-[tv])?\.(?:jpg|png|webp|gif|pdf)$/', $base, $m ) && ! isset( $known[ $m[1] ] ) && filemtime( $path ) < time() - 2 * DAY_IN_SECONDS ) {
 				wp_delete_file( $path );
 			}
 		}
