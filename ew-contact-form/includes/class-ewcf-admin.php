@@ -68,15 +68,25 @@ class EWCF_Admin {
 			<?php if ( $deleted ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( 1 === $deleted ? 'Anfrage gelöscht.' : $deleted . ' Anfragen gelöscht.' ); ?></p></div>
 			<?php endif; ?>
+			<?php
+			$marked = isset( $_GET['marked'] ) ? absint( $_GET['marked'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$state  = ( isset( $_GET['mark'] ) && 'read' === $_GET['mark'] ) ? 'gelesen' : 'ungelesen'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			?>
+			<?php if ( $marked ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( ( 1 === $marked ? '1 Anfrage' : $marked . ' Anfragen' ) . ' als ' . $state . ' markiert.' ); ?></p></div>
+			<?php endif; ?>
 			<p>Anfragen werden <?php echo esc_html( EWCF_Settings::retention_days() ); ?> Tage nach Eingang automatisch samt Dateien gelöscht.</p>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="var f=this;if(!f.bulk_action.value){return false;}if(!f.querySelector('tbody input[type=checkbox]:checked')){alert('Bitte zuerst Einträge auswählen.');return false;}return confirm('Ausgewählte Anfragen samt Dateien endgültig löschen?');">
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="var f=this;if(!f.bulk_action.value){return false;}if(!f.querySelector('tbody input[type=checkbox]:checked')){alert('Bitte zuerst Einträge auswählen.');return false;}return f.bulk_action.value!=='delete'||confirm('Ausgewählte Anfragen samt Dateien endgültig löschen?');">
 			<input type="hidden" name="action" value="ewcf_bulk">
+			<input type="hidden" name="paged" value="<?php echo esc_attr( $paged ); ?>">
 			<?php wp_nonce_field( 'ewcf_bulk' ); ?>
 			<div class="tablenav top">
 				<div class="alignleft actions bulkactions">
 					<label for="ewcf-bulk-action" class="screen-reader-text">Mehrfachbearbeitung</label>
 					<select name="bulk_action" id="ewcf-bulk-action">
 						<option value="">Mehrfachbearbeitung</option>
+						<option value="unread">Als ungelesen markieren</option>
+						<option value="read">Als gelesen markieren</option>
 						<option value="delete">Löschen</option>
 					</select>
 					<button type="submit" class="button action">Übernehmen</button>
@@ -236,17 +246,29 @@ class EWCF_Admin {
 		$action = isset( $_POST['bulk_action'] ) ? sanitize_key( wp_unslash( $_POST['bulk_action'] ) ) : '';
 		$ids    = isset( $_POST['ids'] ) && is_array( $_POST['ids'] ) ? array_map( 'absint', wp_unslash( $_POST['ids'] ) ) : array();
 		$ids    = array_slice( array_values( array_unique( array_filter( $ids ) ) ), 0, 200 );
+		$paged  = isset( $_POST['paged'] ) ? max( 1, absint( $_POST['paged'] ) ) : 1;
 		$count  = 0;
+		$args   = array( 'page' => self::PAGE );
 		if ( 'delete' === $action ) {
 			foreach ( $ids as $id ) {
 				if ( EWCF_Storage::delete( $id ) ) {
 					++$count;
 				}
 			}
-		}
-		$args = array( 'page' => self::PAGE );
-		if ( $count ) {
-			$args['deleted'] = $count;
+			if ( $count ) {
+				$args['deleted'] = $count;
+			}
+		} elseif ( $ids && in_array( $action, array( 'read', 'unread' ), true ) ) {
+			global $wpdb;
+			$marks = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+			$count = (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . EWCF_Storage::table() . " SET is_read = %d WHERE id IN ({$marks})", array_merge( array( 'read' === $action ? 1 : 0 ), $ids ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
+			if ( $count ) {
+				$args['marked'] = $count;
+				$args['mark']   = $action;
+			}
+			if ( $paged > 1 ) {
+				$args['paged'] = $paged;
+			}
 		}
 		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
 		exit;
