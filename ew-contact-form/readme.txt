@@ -3,7 +3,7 @@ Contributors: ewerkstatt
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPL-2.0-or-later
 
 Kontaktformular mit optionalem Datei-Upload und frei konfigurierbarem Auswahlfeld. Speichert Anfragen im Backend und löscht sie nach einer einstellbaren Frist.
@@ -20,6 +20,9 @@ Shortcode: [ew_contact_form] (dunkler Hintergrund) oder [ew_contact_form theme="
 * dataLayer-Event mit gehashten Nutzerdaten für erweiterte Conversions
 
 == Changelog ==
+
+= 1.3.1 =
+* Securiy hardening
 
 = 1.3.0 =
 * Ansichtslink in der Benachrichtigungs-Mail: Anfrage und Fotos ohne WordPress-Login abrufbar (mobil optimiert, Vorschaubilder, Lightbox mit Wischen)

@@ -22,6 +22,11 @@ class EWCF_View {
 		add_action( 'init', array( __CLASS__, 'maybe_serve' ), 1 );
 	}
 
+	/** mailto-Link: Adresse kodieren, damit Zeichen wie ? und & keine Parameter (cc/bcc/body) einschleusen. */
+	public static function mailto( $email ) {
+		return 'mailto:' . str_replace( '%40', '@', rawurlencode( (string) $email ) );
+	}
+
 	public static function url( $token ) {
 		return add_query_arg( self::QUERY, $token, home_url( '/' ) );
 	}
@@ -189,7 +194,7 @@ dd{margin:2px 0 0;word-break:break-word}
 					<a class="btn" href="tel:<?php echo esc_attr( $phone ); ?>">Anrufen</a>
 				<?php endif; ?>
 				<?php if ( '' !== $row['email'] ) : ?>
-					<a class="btn" href="mailto:<?php echo esc_attr( $row['email'] ); ?>">E-Mail schreiben</a>
+					<a class="btn" href="<?php echo esc_url( self::mailto( $row['email'] ) ); ?>">E-Mail schreiben</a>
 				<?php endif; ?>
 			</div>
 		<?php endif; ?>

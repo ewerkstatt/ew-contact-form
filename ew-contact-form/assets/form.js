@@ -271,11 +271,13 @@
 					trackSubmit(cfg, tracking);
 				} else {
 					say((res.d && res.d.message) || 'Das Absenden ist fehlgeschlagen. Bitte versuchen Sie es erneut.', true);
+					token = ''; // Token ist einmalig, neuen holen.
 					fetchToken();
 					if (window.turnstile) { try { window.turnstile.reset(); } catch (err) {} }
 				}
 			}).catch(function () {
 				say('Keine Verbindung. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.', true);
+				token = '';
 				fetchToken();
 			}).then(function () { setBusy(false); });
 		});

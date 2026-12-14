@@ -156,7 +156,7 @@ class EWCF_Admin {
 				<tr><th>Ansichtslink</th><td><input type="text" readonly class="large-text code" value="<?php echo esc_attr( EWCF_View::url( EWCF_Storage::ensure_token( $row ) ) ); ?>" onclick="this.select()"><p class="description">Ohne Login abrufbar, gültig bis zur automatischen Löschung. Wie in der Benachrichtigungs-Mail.</p></td></tr>
 				<tr><th>Formular</th><td><?php echo esc_html( $row['form_id'] ); ?></td></tr>
 				<tr><th>Name</th><td><?php echo esc_html( $row['name'] ); ?></td></tr>
-				<tr><th>E-Mail</th><td><?php echo '' !== $row['email'] ? '<a href="mailto:' . esc_attr( $row['email'] ) . '">' . esc_html( $row['email'] ) . '</a>' : '–'; ?></td></tr>
+				<tr><th>E-Mail</th><td><?php echo '' !== $row['email'] ? '<a href="' . esc_url( EWCF_View::mailto( $row['email'] ) ) . '">' . esc_html( $row['email'] ) . '</a>' : '–'; ?></td></tr>
 				<tr><th>Telefon</th><td><?php echo '' !== $row['phone'] ? '<a href="tel:' . esc_attr( preg_replace( '/[^0-9+]/', '', $row['phone'] ) ) . '">' . esc_html( $row['phone'] ) . '</a>' : '–'; ?></td></tr>
 				<?php if ( '' !== $row['line_label'] ) : ?>
 					<tr><th><?php echo esc_html( $row['line_label'] ); ?></th><td><?php echo '' !== $row['line_value'] ? esc_html( $row['line_value'] ) : '–'; ?></td></tr>

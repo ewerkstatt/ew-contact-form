@@ -90,6 +90,9 @@ class EWCF_Privacy {
 			'<p>Über das Kontaktformular erheben wir Name, E-Mail-Adresse, optional Telefonnummer, die Nachricht, gegebenenfalls eine Auswahl aus vorgegebenen Möglichkeiten und, sofern der Upload aktiviert ist, optional hochgeladene Dateien. Die Daten dienen ausschließlich der Bearbeitung der Anfrage. Sie werden im Backend der Website gespeichert und nach %d Tagen automatisch gelöscht. Die IP-Adresse wird nicht gespeichert; zur Missbrauchsabwehr wird sie nur als nicht umkehrbarer Hash für höchstens eine Stunde verwendet. Hochgeladene Bilder werden neu kodiert, dabei werden Metadaten wie Standortangaben entfernt. PDF-Dateien werden unverändert gespeichert.</p>',
 			EWCF_Settings::retention_days()
 		);
+		if ( '' !== (string) get_option( EWCF_Settings::OPT_TS_SITE, '' ) && '' !== (string) get_option( EWCF_Settings::OPT_TS_SECRET, '' ) ) {
+			$text .= '<p>Zum Schutz vor automatisiertem Missbrauch nutzt das Formular Cloudflare Turnstile. Dabei werden beim Laden und Absenden technische Daten (u. a. IP-Adresse, Browserinformationen) an Cloudflare übermittelt.</p>';
+		}
 		wp_add_privacy_policy_content( 'EW Contact Form', wp_kses_post( wpautop( $text, false ) ) );
 	}
 }

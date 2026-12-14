@@ -86,14 +86,64 @@ class EWCF_Submit {
 		return (string) apply_filters( 'ewcf_client_ip', $ip );
 	}
 
+	/** IPv6-Adressen werden auf das /64-Präfix reduziert, IPv4-mapped-Adressen als IPv4 behandelt. */
+	private static function ip_group( $ip ) {
+		if ( false === strpos( $ip, ':' ) ) {
+			return $ip;
+		}
+		$bin = inet_pton( $ip ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( false === $bin || 16 !== strlen( $bin ) ) {
+			return $ip;
+		}
+		if ( str_repeat( "\0", 10 ) . "\xff\xff" === substr( $bin, 0, 12 ) ) {
+			return (string) inet_ntop( substr( $bin, 12 ) );
+		}
+		return bin2hex( substr( $bin, 0, 8 ) );
+	}
+
+	/** Zähler-Name je IP-Gruppe und Stunde (feste Zeitfenster, Aufräumen per Cron). */
 	private static function rate_key() {
-		return 'ewcf_rl_' . substr( hash_hmac( 'sha256', self::client_ip(), wp_salt( 'nonce' ) ), 0, 32 );
+		$hash = substr( hash_hmac( 'sha256', self::ip_group( self::client_ip() ), wp_salt( 'nonce' ) ), 0, 32 );
+		return 'ewcf_rl_' . (int) floor( time() / HOUR_IN_SECONDS ) . '_' . $hash;
+	}
+
+	private static function rate_count( $key ) {
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	/** Atomar erhöhen (eindeutiger Schlüssel option_name), liefert den neuen Wert. */
+	private static function rate_bump( $key ) {
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '1', 'no') ON DUPLICATE KEY UPDATE option_value = option_value + 1", $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return self::rate_count( $key );
+	}
+
+	/** Token einmalig verbrauchen: false, wenn er schon verwendet wurde (INSERT IGNORE ist atomar). */
+	private static function consume_token( $token ) {
+		global $wpdb;
+		$name = 'ewcf_tu_' . substr( hash( 'sha256', (string) $token ), 0, 32 );
+		$rows = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $name, (string) time() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return 1 === (int) $rows;
+	}
+
+	/** Cron: abgelaufene Token-Marker und Zähler früherer Stunden entfernen. */
+	public static function purge_markers() {
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND CAST(option_value AS UNSIGNED) < %d", $wpdb->esc_like( 'ewcf_tu_' ) . '%', time() - self::MAX_AGE - HOUR_IN_SECONDS ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$min = (int) floor( time() / HOUR_IN_SECONDS ) - 1;
+		foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'ewcf_rl_' ) . '%' ) ) as $name ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			if ( 1 === preg_match( '/^ewcf_rl_(\d+)_/', $name, $m ) && (int) $m[1] < $min ) {
+				$wpdb->delete( $wpdb->options, array( 'option_name' => $name ), array( '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			}
+		}
 	}
 
 	private static function verify_turnstile( $response ) {
 		$secret = (string) get_option( EWCF_Settings::OPT_TS_SECRET, '' );
-		if ( '' === $secret ) {
-			return true; // Nicht aktiviert.
+		$site   = (string) get_option( EWCF_Settings::OPT_TS_SITE, '' );
+		if ( '' === $secret || '' === $site ) {
+			return true; // Nicht aktiviert (wie im Formular: nur mit beiden Schlüsseln).
 		}
 		if ( ! is_string( $response ) || '' === $response || strlen( $response ) > 2048 ) {
 			return false;
@@ -142,9 +192,8 @@ class EWCF_Submit {
 		}
 
 		// 4. Rate-Limit.
-		$key   = self::rate_key();
-		$count = (int) get_transient( $key );
-		if ( $count >= self::RATE_LIMIT ) {
+		$key = self::rate_key();
+		if ( self::rate_count( $key ) >= self::RATE_LIMIT ) {
 			return self::error( 'Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es später erneut.', 429 );
 		}
 
@@ -221,6 +270,15 @@ class EWCF_Submit {
 			return self::error( implode( ' ', $errors ), 422 );
 		}
 
+		// 6b. Ab hier wird gearbeitet: Token einmalig verbrauchen und Versuch atomar zählen,
+		// bevor Uploads verarbeitet werden (zählt auch Anfragen, die später scheitern).
+		if ( ! self::consume_token( isset( $p['token'] ) ? $p['token'] : '' ) ) {
+			return self::error( 'Die Sitzung ist abgelaufen. Bitte laden Sie die Seite neu und versuchen Sie es erneut.' );
+		}
+		if ( self::rate_bump( $key ) > self::RATE_LIMIT ) {
+			return self::error( 'Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es später erneut.', 429 );
+		}
+
 		// 7. Uploads verarbeiten (nur wenn im Formular aktiviert, sonst werden Dateien ignoriert).
 		$stored = array();
 		if ( EWCF_Settings::upload_enabled( $form ) ) {
@@ -266,8 +324,6 @@ class EWCF_Submit {
 			EWCF_Storage::delete_files( $stored );
 			return self::error( 'Ihre Anfrage konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.', 500 );
 		}
-
-		set_transient( $key, $count + 1, HOUR_IN_SECONDS );
 
 		self::notify( $id, $form, $name, $email, $phone, $line_label, $line_value, $items_label, $items_text, $message, count( $stored ), $view_token );
 
@@ -399,22 +455,25 @@ class EWCF_Submit {
 
 		// Neu-Kodierung entfernt EXIF/GPS-Daten und eingebettete Fremdinhalte.
 		if ( $is_image ) {
+			$fail   = new WP_Error( 'ewcf_image', 'Ein Bild konnte nicht verarbeitet werden. Bitte versuchen Sie ein anderes Bild oder Format.' );
 			$editor = wp_get_image_editor( $file['tmp_name'] );
-			if ( ! is_wp_error( $editor ) ) {
-				$size = $editor->get_size();
-				if ( max( $size['width'], $size['height'] ) > self::MAX_EDGE ) {
-					$editor->resize( self::MAX_EDGE, self::MAX_EDGE, false );
-				}
-				$editor->set_quality( 88 );
-				$saved = $editor->save( $target, $mime );
-				if ( ! is_wp_error( $saved ) && is_file( $target ) ) {
-					chmod( $target, 0640 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod
-					return $filename;
-				}
+			if ( is_wp_error( $editor ) ) {
+				return $fail; // Kein Fallback auf die Originaldatei (Polyglot-Schutz).
 			}
+			$size = $editor->get_size();
+			if ( max( $size['width'], $size['height'] ) > self::MAX_EDGE ) {
+				$editor->resize( self::MAX_EDGE, self::MAX_EDGE, false );
+			}
+			$editor->set_quality( 88 );
+			$saved = $editor->save( $target, $mime );
+			if ( is_wp_error( $saved ) || ! is_file( $target ) ) {
+				return $fail;
+			}
+			chmod( $target, 0640 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod
+			return $filename;
 		}
 
-		// PDF bzw. Fallback (z. B. WEBP-Unterstützung fehlt): geprüfte Originaldatei übernehmen.
+		// PDF: geprüfte Originaldatei übernehmen.
 		if ( ! move_uploaded_file( $file['tmp_name'], $target ) ) {
 			return new WP_Error( 'ewcf_upload', 'Eine Datei konnte nicht gespeichert werden.' );
 		}

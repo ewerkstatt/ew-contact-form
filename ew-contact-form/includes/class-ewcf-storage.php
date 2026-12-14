@@ -279,6 +279,9 @@ class EWCF_Storage {
 
 		// Verwaiste Dateien (z. B. nach abgebrochenem Speichern) nach 2 Tagen entfernen.
 		self::purge_orphans();
+
+		// Abgelaufene Token-Marker und Rate-Limit-Zähler.
+		EWCF_Submit::purge_markers();
 	}
 
 	private static function purge_orphans() {
