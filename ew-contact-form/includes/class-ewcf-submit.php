@@ -51,18 +51,19 @@ class EWCF_Submit {
 	 * ------------------------------------------------------------- */
 
 	private static function make_token() {
-		$t = (string) time();
-		return $t . '.' . hash_hmac( 'sha256', $t, wp_salt( 'auth' ) );
+		// Random part: tokens are single-use, so two requests in the same second must not get the same one.
+		$data = time() . '.' . bin2hex( random_bytes( 8 ) );
+		return $data . '.' . hash_hmac( 'sha256', $data, wp_salt( 'auth' ) );
 	}
 
 	private static function token_valid( $token ) {
-		if ( ! is_string( $token ) || 1 !== preg_match( '/^(\d{10})\.([a-f0-9]{64})$/', $token, $m ) ) {
+		if ( ! is_string( $token ) || 1 !== preg_match( '/^((\d{10})\.[a-f0-9]{16})\.([a-f0-9]{64})$/', $token, $m ) ) {
 			return false;
 		}
-		if ( ! hash_equals( hash_hmac( 'sha256', $m[1], wp_salt( 'auth' ) ), $m[2] ) ) {
+		if ( ! hash_equals( hash_hmac( 'sha256', $m[1], wp_salt( 'auth' ) ), $m[3] ) ) {
 			return false;
 		}
-		$age = time() - (int) $m[1];
+		$age = time() - (int) $m[2];
 		return $age >= self::MIN_AGE && $age <= self::MAX_AGE;
 	}
 
@@ -500,6 +501,9 @@ class EWCF_Submit {
 			'E-Mail: ' . ( '' !== $email ? $email : '-' ),
 			'Telefon: ' . ( '' !== $phone ? $phone : '-' ),
 		);
+		if ( count( EWCF_Settings::form_ids() ) > 1 && '' !== (string) $form['form_title'] ) {
+			array_splice( $lines, 2, 0, 'Formular: ' . $form['form_title'] );
+		}
 		if ( '' !== $line_label ) {
 			$lines[] = $line_label . ': ' . ( '' !== $line_value ? $line_value : '-' );
 		}
@@ -535,9 +539,10 @@ class EWCF_Submit {
 
 	/** Benachrichtigung zu einer gespeicherten Anfrage erneut senden (Backend-Button). */
 	public static function resend( array $row ) {
+		// Gelöschtes Formular: nicht an den Empfänger eines anderen Formulars senden.
 		$form = EWCF_Settings::form( $row['form_id'] );
 		if ( ! $form ) {
-			$form = EWCF_Settings::form( EWCF_Settings::DEFAULT_FORM );
+			return false;
 		}
 		return (bool) self::notify(
 			(int) $row['id'],

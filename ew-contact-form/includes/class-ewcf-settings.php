@@ -2,9 +2,9 @@
 /**
  * Einstellungen.
  *
- * Formular-Einstellungen liegen in einer Option, gekeyed nach Formular-ID ("default").
- * Aktuell gibt es nur das Formular "default"; die Struktur ist für mehrere Formulare
- * vorbereitet (Shortcode-Attribut id, Spalte form_id in der Datenbank).
+ * Formular-Einstellungen liegen in einer Option, gekeyed nach Formular-ID.
+ * Das Formular "default" gibt es immer; weitere werden im Backend angelegt und
+ * per Shortcode-Attribut id eingebunden (Spalte form_id in der Datenbank).
  * Allgemeine Einstellungen (Datenschutz-Link, Turnstile, Aufbewahrung) gelten für alle Formulare.
  */
 
@@ -22,6 +22,9 @@ class EWCF_Settings {
 	const DEFAULT_FORM  = 'default';
 
 	const MAX_ITEMS = 50;
+
+	/** true: sanitize_forms() ersetzt die gespeicherte Liste, statt sie zu ergänzen (Anlegen/Löschen). */
+	private static $replace = false;
 
 	/* ---------------------------------------------------------------
 	 * Formate
@@ -49,6 +52,7 @@ class EWCF_Settings {
 
 	public static function defaults() {
 		return array(
+			'form_title'       => '',
 			'recipient'        => '',
 			'subject'          => 'Neue Anfrage über die Website',
 			'success_message'  => 'Vielen Dank, Ihre Anfrage ist bei uns eingegangen. Wir melden uns so rasch wie möglich bei Ihnen.',
@@ -83,6 +87,59 @@ class EWCF_Settings {
 			array_unshift( $ids, self::DEFAULT_FORM );
 		}
 		return $ids;
+	}
+
+	/** Anzeigename im Backend. Für gelöschte Formulare bleibt nur die ID. */
+	public static function title( $id ) {
+		$id    = (string) $id;
+		$forms = self::stored_forms();
+		if ( ! empty( $forms[ $id ]['form_title'] ) ) {
+			return (string) $forms[ $id ]['form_title'];
+		}
+		return self::DEFAULT_FORM === $id ? 'Standard' : $id;
+	}
+
+	public static function exists( $id ) {
+		return in_array( (string) $id, self::form_ids(), true );
+	}
+
+	/**
+	 * Freie Formular-ID aus dem Namen. IDs, unter denen noch Anfragen gespeichert sind,
+	 * werden nicht neu vergeben (sonst würden alte Anfragen dem neuen Formular zugeordnet).
+	 *
+	 * @param string   $title Formularname.
+	 * @param string[] $used  IDs aus der Datenbank.
+	 */
+	public static function unique_id( $title, array $used = array() ) {
+		$base = substr( sanitize_key( sanitize_title( remove_accents( (string) $title ) ) ), 0, 40 );
+		if ( '' === $base ) {
+			$base = 'formular';
+		}
+		if ( ctype_digit( $base ) ) {
+			$base = 'formular-' . $base; // Rein numerische Array-Schlüssel würden zu Integern.
+		}
+		$taken = array_merge( self::form_ids(), $used );
+		$id    = $base;
+		for ( $i = 2; in_array( $id, $taken, true ); $i++ ) {
+			$id = $base . '-' . $i;
+		}
+		return $id;
+	}
+
+	/** Alle Formulare (Roh-Einstellungen), "default" immer zuerst. */
+	public static function all_forms() {
+		$out = array();
+		foreach ( self::form_ids() as $id ) {
+			$out[ $id ] = self::form( $id );
+		}
+		return $out;
+	}
+
+	/** Speichert die vollständige Formularliste (Anlegen, Duplizieren, Löschen). */
+	public static function save_forms( array $forms ) {
+		self::$replace = true;
+		update_option( self::OPT_FORMS, $forms );
+		self::$replace = false;
 	}
 
 	/**
@@ -230,11 +287,15 @@ class EWCF_Settings {
 
 	/** Werte kommen aus options.php und sind dort bereits per wp_unslash() bereinigt. */
 	public static function sanitize_forms( $input ) {
-		$out   = self::stored_forms();
+		$out   = self::$replace ? array() : self::stored_forms();
 		$input = is_array( $input ) ? $input : array();
 		foreach ( $input as $id => $form ) {
 			$id = sanitize_key( (string) $id );
 			if ( '' === $id || ! is_array( $form ) ) {
+				continue;
+			}
+			// Ein in einem anderen Tab gelöschtes Formular darf durch "Speichern" nicht neu entstehen.
+			if ( ! self::$replace && self::DEFAULT_FORM !== $id && ! isset( $out[ $id ] ) ) {
 				continue;
 			}
 			$out[ $id ] = self::sanitize_form( $form );
@@ -271,6 +332,7 @@ class EWCF_Settings {
 		}
 
 		return array(
+			'form_title'       => self::line( isset( $f['form_title'] ) ? $f['form_title'] : '', 80 ),
 			'recipient'        => isset( $f['recipient'] ) && is_string( $f['recipient'] ) ? sanitize_email( $f['recipient'] ) : '',
 			'subject'          => self::line( isset( $f['subject'] ) ? $f['subject'] : '', 150, $d['subject'] ),
 			'success_message'  => self::line( isset( $f['success_message'] ) ? $f['success_message'] : '', 300, $d['success_message'] ),

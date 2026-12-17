@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EW Contact Form
  * Description:       Kontaktformular mit optionalem Datei-Upload und frei konfigurierbarem Auswahlfeld. Speichert Anfragen im Backend und löscht sie nach einer einstellbaren Frist automatisch. Shortcode: [ew_contact_form]
- * Version:           1.3.2
+ * Version:           1.4.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            E-Werkstatt e.U.
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWCF_VERSION', '1.3.2' );
+define( 'EWCF_VERSION', '1.4.0' );
 define( 'EWCF_FILE', __FILE__ );
 define( 'EWCF_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EWCF_URL', plugin_dir_url( __FILE__ ) );
@@ -29,6 +29,7 @@ require_once EWCF_DIR . 'includes/class-ewcf-submit.php';
 require_once EWCF_DIR . 'includes/class-ewcf-form.php';
 require_once EWCF_DIR . 'includes/class-ewcf-view.php';
 require_once EWCF_DIR . 'includes/class-ewcf-admin.php';
+require_once EWCF_DIR . 'includes/class-ewcf-admin-forms.php';
 require_once EWCF_DIR . 'includes/class-ewcf-privacy.php';
 require_once EWCF_DIR . 'includes/class-ewcf-updater.php';
 
@@ -46,6 +47,7 @@ add_action(
 		EWCF_Updater::init(); // Updates via repository.ewerkstatt.com
 		if ( is_admin() ) {
 			EWCF_Admin::init();
+			EWCF_Admin_Forms::init();
 		}
 	}
 );

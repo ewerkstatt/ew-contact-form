@@ -1,6 +1,7 @@
 <?php
 /**
- * Backend: Anfragenliste, Detailansicht, Löschen, geschützte Datei-Auslieferung, Einstellungen.
+ * Backend: Anfragenliste, Detailansicht, Löschen, geschützte Datei-Auslieferung, allgemeine Einstellungen.
+ * Die Formularverwaltung liegt in class-ewcf-admin-forms.php.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,6 +32,7 @@ class EWCF_Admin {
 		$label  = 'EW Contact Form' . ( $unread ? ' <span class="awaiting-mod">' . (int) $unread . '</span>' : '' );
 		add_menu_page( 'EW Contact Form', $label, self::cap(), self::PAGE, array( __CLASS__, 'page' ), 'dashicons-email-alt', 26 );
 		add_submenu_page( self::PAGE, 'Anfragen', 'Anfragen', self::cap(), self::PAGE, array( __CLASS__, 'page' ) );
+		add_submenu_page( self::PAGE, 'Formulare', 'Formulare', self::cap(), EWCF_Admin_Forms::PAGE, array( 'EWCF_Admin_Forms', 'page' ) );
 		add_submenu_page( self::PAGE, 'Einstellungen', 'Einstellungen', self::cap(), self::PAGE_SET, array( __CLASS__, 'settings_page' ) );
 	}
 
@@ -59,8 +61,20 @@ class EWCF_Admin {
 		global $wpdb;
 		$table = EWCF_Storage::table();
 		$paged = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d", self::PER_PAGE, ( $paged - 1 ) * self::PER_PAGE ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$filter = isset( $_GET['form_id'] ) && is_string( $_GET['form_id'] ) ? sanitize_key( wp_unslash( $_GET['form_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$counts = EWCF_Storage::counts_by_form();
+		$all    = array_sum( $counts );
+		$total  = '' === $filter ? $all : ( isset( $counts[ $filter ] ) ? $counts[ $filter ] : 0 );
+		$limit  = array( self::PER_PAGE, ( $paged - 1 ) * self::PER_PAGE );
+		if ( '' === $filter ) {
+			$query = $wpdb->prepare( "SELECT * FROM {$table} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d", $limit ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		} else {
+			$query = $wpdb->prepare( "SELECT * FROM {$table} WHERE form_id = %s ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d", array_merge( array( $filter ), $limit ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		}
+		$rows = $wpdb->get_results( $query, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		// Formulare aus den Einstellungen und solche, zu denen es noch Anfragen gibt.
+		$form_ids  = array_values( array_unique( array_merge( EWCF_Settings::form_ids(), array_map( 'strval', array_keys( $counts ) ) ) ) );
+		$show_form = count( $form_ids ) > 1;
 		?>
 		<div class="wrap">
 			<h1>Anfragen</h1>
@@ -76,9 +90,18 @@ class EWCF_Admin {
 				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( ( 1 === $marked ? '1 Anfrage' : $marked . ' Anfragen' ) . ' als ' . $state . ' markiert.' ); ?></p></div>
 			<?php endif; ?>
 			<p>Anfragen werden <?php echo esc_html( EWCF_Settings::retention_days() ); ?> Tage nach Eingang automatisch samt Dateien gelöscht.</p>
+			<?php if ( $show_form ) : ?>
+				<ul class="subsubsub">
+					<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE ) ); ?>"<?php echo '' === $filter ? ' class="current" aria-current="page"' : ''; ?>>Alle <span class="count">(<?php echo (int) $all; ?>)</span></a></li>
+					<?php foreach ( $form_ids as $fid ) : ?>
+						<li> | <a href="<?php echo esc_url( add_query_arg( array( 'page' => self::PAGE, 'form_id' => $fid ), admin_url( 'admin.php' ) ) ); ?>"<?php echo $filter === $fid ? ' class="current" aria-current="page"' : ''; ?>><?php echo esc_html( EWCF_Settings::title( $fid ) . ( EWCF_Settings::exists( $fid ) ? '' : ' (gelöscht)' ) ); ?> <span class="count">(<?php echo (int) ( isset( $counts[ $fid ] ) ? $counts[ $fid ] : 0 ); ?>)</span></a></li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="var f=this;if(!f.bulk_action.value){return false;}if(!f.querySelector('tbody input[type=checkbox]:checked')){alert('Bitte zuerst Einträge auswählen.');return false;}return f.bulk_action.value!=='delete'||confirm('Ausgewählte Anfragen samt Dateien endgültig löschen?');">
 			<input type="hidden" name="action" value="ewcf_bulk">
 			<input type="hidden" name="paged" value="<?php echo esc_attr( $paged ); ?>">
+			<input type="hidden" name="form_id" value="<?php echo esc_attr( $filter ); ?>">
 			<?php wp_nonce_field( 'ewcf_bulk' ); ?>
 			<div class="tablenav top">
 				<div class="alignleft actions bulkactions">
@@ -95,11 +118,11 @@ class EWCF_Admin {
 			<table class="widefat striped">
 				<thead><tr>
 					<td class="manage-column column-cb check-column"><input type="checkbox" aria-label="Alle auswählen"></td>
-					<th>Eingang</th><th>Name</th><th>E-Mail</th><th>Auswahl</th><th>Dateien</th><th>Löschung am</th>
+					<th>Eingang</th><th>Name</th><?php echo $show_form ? '<th>Formular</th>' : ''; ?><th>E-Mail</th><th>Auswahl</th><th>Dateien</th><th>Löschung am</th>
 				</tr></thead>
 				<tbody>
 				<?php if ( ! $rows ) : ?>
-					<tr><td colspan="7">Noch keine Anfragen.</td></tr>
+					<tr><td colspan="<?php echo $show_form ? 8 : 7; ?>">Noch keine Anfragen.</td></tr>
 				<?php endif; ?>
 				<?php foreach ( $rows as $r ) : ?>
 					<?php
@@ -110,6 +133,9 @@ class EWCF_Admin {
 						<th scope="row" class="check-column"><input type="checkbox" name="ids[]" value="<?php echo esc_attr( (int) $r['id'] ); ?>" aria-label="Anfrage von <?php echo esc_attr( $r['name'] ); ?> auswählen"></th>
 						<td><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( self::fmt( strtotime( $r['created_at'] . ' UTC' ) ) ); ?></a></td>
 						<td><a href="<?php echo esc_url( $url ); ?>"><?php echo $r['is_read'] ? '' : '<strong>'; echo esc_html( $r['name'] ); echo $r['is_read'] ? '' : '</strong>'; ?></a></td>
+						<?php if ( $show_form ) : ?>
+							<td><?php echo esc_html( EWCF_Settings::title( $r['form_id'] ) ); ?></td>
+						<?php endif; ?>
 						<td><?php echo esc_html( $r['email'] ); ?></td>
 						<td><?php echo esc_html( $r['items'] ); ?></td>
 						<td><?php echo esc_html( count( $files ) ); ?></td>
@@ -164,7 +190,7 @@ class EWCF_Admin {
 				<tr><th>Eingang</th><td><?php echo esc_html( self::fmt( strtotime( $row['created_at'] . ' UTC' ) ) ); ?></td></tr>
 				<tr><th>Löschung am</th><td><?php echo esc_html( self::fmt( EWCF_Storage::expires_at( $row['created_at'] ), true ) ); ?></td></tr>
 				<tr><th>Ansichtslink</th><td><input type="text" readonly class="large-text code" value="<?php echo esc_attr( EWCF_View::url( EWCF_Storage::ensure_token( $row ) ) ); ?>" onclick="this.select()"><p class="description">Ohne Login abrufbar, gültig bis zur automatischen Löschung. Wie in der Benachrichtigungs-Mail.</p></td></tr>
-				<tr><th>Formular</th><td><?php echo esc_html( $row['form_id'] ); ?></td></tr>
+				<tr><th>Formular</th><td><?php echo esc_html( EWCF_Settings::title( $row['form_id'] ) ); ?></td></tr>
 				<tr><th>Name</th><td><?php echo esc_html( $row['name'] ); ?></td></tr>
 				<tr><th>E-Mail</th><td><?php echo '' !== $row['email'] ? '<a href="' . esc_url( EWCF_View::mailto( $row['email'] ) ) . '">' . esc_html( $row['email'] ) . '</a>' : '–'; ?></td></tr>
 				<tr><th>Telefon</th><td><?php echo '' !== $row['phone'] ? '<a href="tel:' . esc_attr( preg_replace( '/[^0-9+]/', '', $row['phone'] ) ) . '">' . esc_html( $row['phone'] ) . '</a>' : '–'; ?></td></tr>
@@ -192,12 +218,16 @@ class EWCF_Admin {
 					</td></tr>
 				<?php endif; ?>
 			</table>
+			<?php if ( EWCF_Settings::exists( $row['form_id'] ) ) : ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin-right:16px">
 				<input type="hidden" name="action" value="ewcf_resend">
 				<input type="hidden" name="id" value="<?php echo esc_attr( (int) $id ); ?>">
 				<?php wp_nonce_field( 'ewcf_resend_' . (int) $id ); ?>
 				<button type="submit" class="button button-primary">Benachrichtigung erneut senden</button>
 			</form>
+			<?php else : ?>
+				<p class="description">Das Formular dieser Anfrage wurde gelöscht, die Benachrichtigung kann nicht erneut gesendet werden.</p>
+			<?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block" onsubmit="return confirm('Diese Anfrage samt Dateien endgültig löschen?');">
 				<input type="hidden" name="action" value="ewcf_delete">
 				<input type="hidden" name="id" value="<?php echo esc_attr( (int) $id ); ?>">
@@ -249,6 +279,10 @@ class EWCF_Admin {
 		$paged  = isset( $_POST['paged'] ) ? max( 1, absint( $_POST['paged'] ) ) : 1;
 		$count  = 0;
 		$args   = array( 'page' => self::PAGE );
+		$filter = isset( $_POST['form_id'] ) && is_string( $_POST['form_id'] ) ? sanitize_key( wp_unslash( $_POST['form_id'] ) ) : '';
+		if ( '' !== $filter ) {
+			$args['form_id'] = $filter;
+		}
 		if ( 'delete' === $action ) {
 			foreach ( $ids as $id ) {
 				if ( EWCF_Storage::delete( $id ) ) {
@@ -347,7 +381,8 @@ class EWCF_Admin {
 	 * ------------------------------------------------------------- */
 
 	public static function register_settings() {
-		register_setting( 'ewcf', EWCF_Settings::OPT_FORMS, array( 'type' => 'array', 'sanitize_callback' => array( 'EWCF_Settings', 'sanitize_forms' ), 'default' => array() ) );
+		// Eigene Gruppe: options.php überschreibt alle Optionen der abgeschickten Gruppe.
+		register_setting( 'ewcf_form', EWCF_Settings::OPT_FORMS, array( 'type' => 'array', 'sanitize_callback' => array( 'EWCF_Settings', 'sanitize_forms' ), 'default' => array() ) );
 		register_setting( 'ewcf', EWCF_Settings::OPT_PRIVACY, array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
 		register_setting( 'ewcf', EWCF_Settings::OPT_RETENTION, array( 'type' => 'integer', 'sanitize_callback' => array( 'EWCF_Settings', 'sanitize_retention' ), 'default' => 120 ) );
 		register_setting( 'ewcf', EWCF_Settings::OPT_TS_SITE, array( 'type' => 'string', 'sanitize_callback' => array( 'EWCF_Settings', 'sanitize_key_field' ), 'default' => '' ) );
@@ -358,138 +393,14 @@ class EWCF_Admin {
 		if ( ! current_user_can( self::cap() ) ) {
 			wp_die( esc_html__( 'Keine Berechtigung.', 'ew-contact-form' ), 403 );
 		}
-		$fid   = EWCF_Settings::DEFAULT_FORM;
-		$f     = EWCF_Settings::form( $fid );
-		$base  = EWCF_Settings::OPT_FORMS . '[' . $fid . ']';
-		$limit = EWCF_Settings::server_limit();
-		$all   = EWCF_Settings::formats();
-		$on    = EWCF_Settings::upload_formats( $f );
 		?>
 		<div class="wrap">
-			<h1>Einstellungen EW Contact Form</h1>
+			<h1>Allgemeine Einstellungen</h1>
+			<?php settings_errors(); ?>
+			<p>Gelten für alle Formulare. Empfänger, Betreff, Felder und Upload stellen Sie je Formular unter <a href="<?php echo esc_url( EWCF_Admin_Forms::url() ); ?>">Formulare</a> ein.</p>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'ewcf' ); ?>
 
-				<h2 class="title">Formular</h2>
-				<table class="form-table" role="presentation">
-					<tr>
-						<th><label for="ewcf_recipient">Empfänger der Benachrichtigung</label></th>
-						<td><input type="email" class="regular-text" id="ewcf_recipient" name="<?php echo esc_attr( $base ); ?>[recipient]" value="<?php echo esc_attr( $f['recipient'] ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>">
-						<p class="description">Leer = Administrator-E-Mail der Website.</p></td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_subject">Betreff der Benachrichtigung</label></th>
-						<td><input type="text" class="regular-text" id="ewcf_subject" name="<?php echo esc_attr( $base ); ?>[subject]" value="<?php echo esc_attr( $f['subject'] ); ?>" maxlength="150"></td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_success">Text nach dem Absenden</label></th>
-						<td><input type="text" class="large-text" id="ewcf_success" name="<?php echo esc_attr( $base ); ?>[success_message]" value="<?php echo esc_attr( $f['success_message'] ); ?>" maxlength="300"></td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_msghint">Hinweis unter der Nachricht</label></th>
-						<td><input type="text" class="large-text" id="ewcf_msghint" name="<?php echo esc_attr( $base ); ?>[message_hint]" value="<?php echo esc_attr( $f['message_hint'] ); ?>" maxlength="300">
-						<p class="description">Optional. Leer = kein Hinweis.</p></td>
-					</tr>
-				</table>
-
-				<h2 class="title">E-Mail und Telefon</h2>
-				<table class="form-table" role="presentation">
-					<tr>
-						<th>Pflichtfelder</th>
-						<td>
-							<label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[email_required]" value="1" <?php checked( ! empty( $f['email_required'] ) ); ?>> E-Mail-Adresse ist Pflicht</label><br>
-							<label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[phone_required]" value="1" <?php checked( ! empty( $f['phone_required'] ) ); ?>> Telefonnummer ist Pflicht</label>
-							<p class="description">Sind beide Felder optional, muss mindestens eines ausgefüllt werden.</p>
-						</td>
-					</tr>
-				</table>
-
-				<h2 class="title">Zusatzfeld (Textzeile)</h2>
-				<table class="form-table" role="presentation">
-					<tr>
-						<th>Feld</th>
-						<td><label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[line_enabled]" value="1" <?php checked( ! empty( $f['line_enabled'] ) ); ?>> Zusatzfeld unter E-Mail und Telefon anzeigen</label></td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_line_label">Bezeichnung</label></th>
-						<td><input type="text" class="regular-text" id="ewcf_line_label" name="<?php echo esc_attr( $base ); ?>[line_label]" value="<?php echo esc_attr( $f['line_label'] ); ?>" maxlength="80">
-						<p class="description">z. B. „Betreff“.</p></td>
-					</tr>
-					<tr>
-						<th>Pflichtfeld</th>
-						<td><label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[line_required]" value="1" <?php checked( ! empty( $f['line_required'] ) ); ?>> Das Feld muss ausgefüllt werden</label></td>
-					</tr>
-				</table>
-
-				<h2 class="title">Auswahlfeld</h2>
-				<table class="form-table" role="presentation">
-					<tr>
-						<th><label for="ewcf_items_label">Bezeichnung</label></th>
-						<td><input type="text" class="regular-text" id="ewcf_items_label" name="<?php echo esc_attr( $base ); ?>[items_label]" value="<?php echo esc_attr( $f['items_label'] ); ?>" maxlength="80">
-						<p class="description">Wird über den Auswahlmöglichkeiten angezeigt und in der Mail und im Backend verwendet.</p></td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_items_name">Feldname</label></th>
-						<td><input type="text" class="regular-text" id="ewcf_items_name" name="<?php echo esc_attr( $base ); ?>[items_name]" value="<?php echo esc_attr( $f['items_name'] ); ?>" maxlength="40" placeholder="<?php echo esc_attr( EWCF_Settings::items_field( array_merge( $f, array( 'items_name' => '' ) ) ) ); ?>">
-						<p class="description">Technischer Name, nur Kleinbuchstaben, Ziffern und Unterstrich. Leer = automatisch aus der Bezeichnung (siehe Platzhalter). Aktuell wirksam: <code><?php echo esc_html( EWCF_Settings::items_field( $f ) ); ?></code></p></td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_items_list">Auswahlmöglichkeiten</label></th>
-						<td><textarea class="large-text code" rows="8" id="ewcf_items_list" name="<?php echo esc_attr( $base ); ?>[items_list]"><?php echo esc_textarea( $f['items_list'] ); ?></textarea>
-						<p class="description">Eine Möglichkeit pro Zeile, höchstens <?php echo esc_html( EWCF_Settings::MAX_ITEMS ); ?>. <strong>Leer = Feld wird nicht angezeigt.</strong></p></td>
-					</tr>
-					<tr>
-						<th>Auswahl</th>
-						<td>
-							<label><input type="radio" name="<?php echo esc_attr( $base ); ?>[items_mode]" value="multiple" <?php checked( $f['items_mode'], 'multiple' ); ?>> Mehrfachauswahl</label><br>
-							<label><input type="radio" name="<?php echo esc_attr( $base ); ?>[items_mode]" value="single" <?php checked( $f['items_mode'], 'single' ); ?>> Einfachauswahl</label>
-							<p class="description">Das Feld ist immer optional.</p>
-						</td>
-					</tr>
-				</table>
-
-				<h2 class="title">Datei-Upload</h2>
-				<table class="form-table" role="presentation">
-					<tr>
-						<th>Upload</th>
-						<td><label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[upload_enabled]" value="1" <?php checked( ! empty( $f['upload_enabled'] ) ); ?>> Datei-Upload im Formular aktivieren</label></td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_upload_label">Bezeichnung</label></th>
-						<td><input type="text" class="regular-text" id="ewcf_upload_label" name="<?php echo esc_attr( $base ); ?>[upload_label]" value="<?php echo esc_attr( $f['upload_label'] ); ?>" maxlength="80"></td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_upload_mb">Max. Größe pro Datei (MB)</label></th>
-						<td><input type="number" min="1" max="50" step="1" class="small-text" id="ewcf_upload_mb" name="<?php echo esc_attr( $base ); ?>[upload_max_mb]" value="<?php echo esc_attr( (int) $f['upload_max_mb'] ); ?>">
-						<p class="description">
-							<?php if ( $limit > 0 ) : ?>
-								Der Server begrenzt Uploads auf <?php echo esc_html( size_format( $limit ) ); ?> pro Datei. Höhere Werte greifen nicht.
-							<?php else : ?>
-								Das Server-Limit konnte nicht ermittelt werden.
-							<?php endif; ?>
-						</p></td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_upload_files">Max. Anzahl Dateien</label></th>
-						<td><input type="number" min="1" max="10" step="1" class="small-text" id="ewcf_upload_files" name="<?php echo esc_attr( $base ); ?>[upload_max_files]" value="<?php echo esc_attr( (int) $f['upload_max_files'] ); ?>"></td>
-					</tr>
-					<tr>
-						<th>Erlaubte Formate</th>
-						<td>
-							<?php foreach ( $all as $ext => $info ) : ?>
-								<label style="margin-right:16px"><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[upload_formats][]" value="<?php echo esc_attr( $ext ); ?>" <?php checked( in_array( $ext, $on, true ) ); ?>> <?php echo esc_html( $info['label'] ); ?></label>
-							<?php endforeach; ?>
-							<p class="description">Bilder werden neu kodiert, dabei werden Standortdaten (EXIF) entfernt. PDFs werden unverändert gespeichert.</p>
-						</td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_upload_hint">Hinweis unter dem Upload</label></th>
-						<td><input type="text" class="large-text" id="ewcf_upload_hint" name="<?php echo esc_attr( $base ); ?>[upload_hint]" value="<?php echo esc_attr( $f['upload_hint'] ); ?>" maxlength="300">
-						<p class="description">Leer = automatisch (Formate, Größe, Anzahl).</p></td>
-					</tr>
-				</table>
-
-				<h2 class="title">Allgemein</h2>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th><label for="ewcf_retention">Aufbewahrung (Tage)</label></th>
@@ -513,7 +424,6 @@ class EWCF_Admin {
 				</table>
 				<?php submit_button(); ?>
 			</form>
-			<p><strong>Shortcode:</strong> <code>[ew_contact_form]</code> (dunkler Hintergrund) oder <code>[ew_contact_form theme="light"]</code> (heller Hintergrund)</p>
 		</div>
 		<?php
 	}

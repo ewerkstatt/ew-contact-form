@@ -241,6 +241,16 @@ class EWCF_Storage {
 		return $row ? $row : null;
 	}
 
+	/** @return array<string,int> Anzahl Anfragen je Formular-ID. */
+	public static function counts_by_form() {
+		global $wpdb;
+		$out = array();
+		foreach ( (array) $wpdb->get_results( 'SELECT form_id, COUNT(*) AS n FROM ' . self::table() . ' GROUP BY form_id', ARRAY_A ) as $row ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$out[ $row['form_id'] ] = (int) $row['n'];
+		}
+		return $out;
+	}
+
 	public static function decode_files( $json ) {
 		$list = json_decode( (string) $json, true );
 		if ( ! is_array( $list ) ) {

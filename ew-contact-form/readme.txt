@@ -3,7 +3,7 @@ Contributors: ewerkstatt
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.4.0
 License: GPL-2.0-or-later
 
 Kontaktformular mit optionalem Datei-Upload und frei konfigurierbarem Auswahlfeld. Speichert Anfragen im Backend und löscht sie nach einer einstellbaren Frist.
@@ -20,6 +20,13 @@ Shortcode: [ew_contact_form] (dunkler Hintergrund) oder [ew_contact_form theme="
 * dataLayer-Event mit gehashten Nutzerdaten für erweiterte Conversions
 
 == Changelog ==
+
+= 1.4.0 =
+* Mehrere Formulare: anlegen, duplizieren, löschen; Einstellungen je Formular (Empfänger, Betreff, Felder, Upload)
+* Einbindung per [ew_contact_form id="..."]; das bestehende Formular bleibt unter [ew_contact_form]
+* Anfragenliste nach Formular filterbar, Formularname in Liste, Detailansicht und Benachrichtigung
+* Aufbewahrung, Datenschutz-Link und Turnstile unter "Einstellungen" für alle Formulare
+* Behoben: Wurde das Formular von zwei Besuchern (oder zwei Formularen) in derselben Sekunde geladen, wurde die zweite Anfrage als abgelaufen abgelehnt
 
 = 1.3.2 =
 * Mehrfachbearbeitung: Anfragen als ungelesen oder gelesen markieren
