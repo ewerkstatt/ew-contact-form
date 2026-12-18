@@ -1,6 +1,6 @@
 <?php
 /**
- * Deinstallation: entfernt Tabelle, Dateien und Einstellungen.
+ * Uninstall: removes the table, files and settings.
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {

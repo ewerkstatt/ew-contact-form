@@ -1,0 +1,958 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: EW Contact Form 1.7.0\n"
+"Report-Msgid-Bugs-To: https://www.ewerkstatt.com\n"
+"POT-Creation-Date: 2026-12-18 10:00+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: ew-contact-form\n"
+
+#. Plugin description
+#: ew-contact-form.php:4
+msgid ""
+"Contact form with multiple forms, custom fields and optional file upload. "
+"Stores submissions in the admin area and deletes them automatically after a "
+"configurable period. Shortcode: [ew_contact_form]"
+msgstr ""
+
+#. %s: name of the form that is duplicated
+#: includes/class-ewcf-admin-forms.php:143
+msgid "%s (copy)"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:168
+#: includes/class-ewcf-admin-forms.php:345
+msgid "New field"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:171
+#: includes/class-ewcf-admin-forms.php:171
+msgid "Move up"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:172
+#: includes/class-ewcf-admin-forms.php:172
+msgid "Move down"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:173
+#: includes/class-ewcf-admin-forms.php:173
+msgid "Remove field"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:178
+msgid "Type"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:186
+#: includes/class-ewcf-admin-forms.php:368
+msgid "Label"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:187
+msgid "e.g. Postcode"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:190
+msgid "Width"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:198
+msgid "Required"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:202
+msgid "Options (one per line)"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:206
+msgid "Advanced"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:207
+msgid "Field name (technical, empty = automatic)"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:208
+msgid "automatic"
+msgstr ""
+
+#. %s: name of the form
+#: includes/class-ewcf-admin-forms.php:229
+msgid "Form “%s”"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:230
+msgid "All forms"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:233
+msgid "Form created. Please review the settings and save."
+msgstr ""
+
+#. 1: shortcode of the form, 2: the theme attribute
+#: includes/class-ewcf-admin-forms.php:240
+msgid ""
+"<strong>Shortcode:</strong> %1$s (dark background); for light backgrounds "
+"add %2$s"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:256
+msgid "Form name"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:258
+msgid "Only visible in the admin area and in the notification."
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:262 includes/class-ewcf-admin.php:143
+#: includes/class-ewcf-admin.php:215
+msgid "Form"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:265
+msgid "Notification recipient"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:267
+msgid "Empty = administrator email of the website."
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:270
+msgid "Notification subject"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:274
+msgid "Text after sending"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:278
+msgid "Hint below the message"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:280
+msgid "Optional. Empty = no hint."
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:284
+msgid "Email and phone"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:287
+msgid "Required fields"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:289
+msgid "Email address is required"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:290
+msgid "Phone number is required"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:291
+msgid "If both fields are optional, at least one of them must be filled in."
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:296
+msgid "Custom fields"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:298
+msgid ""
+"They appear in this order above “Your message”. For checkboxes, radio "
+"buttons and dropdowns, enter one option per line. Fields without a label and"
+" choice fields without options are not saved. The width applies from a "
+"screen width of 600 px; below that all fields are stacked."
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:30 includes/class-ewcf-admin.php:50
+#: includes/class-ewcf-admin.php:284 includes/class-ewcf-admin.php:296
+#: includes/class-ewcf-admin.php:337 includes/class-ewcf-admin.php:363
+#: includes/class-ewcf-admin.php:417
+msgid "You do not have permission to do this."
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:325
+msgid "Add field"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:361
+msgid "File upload"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:365
+msgid "Enable file upload in the form"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:372
+msgid "Max. size per file (MB)"
+msgstr ""
+
+#. %s: size limit of the server, e.g. "8 MB"
+#: includes/class-ewcf-admin-forms.php:378
+msgid ""
+"The server limits uploads to %s per file. Higher values have no effect."
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:381
+msgid "The server limit could not be determined."
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:386
+msgid "Max. number of files"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:390
+msgid "Allowed formats"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:395
+msgid ""
+"Images are re-encoded, which removes location data (EXIF). PDFs are stored "
+"unchanged."
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:399
+msgid "Hint below the upload"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:401
+msgid "Empty = automatic (formats, size, number)."
+msgstr ""
+
+#. %s: link to the forms page
+#: includes/class-ewcf-admin-forms.php:53 includes/class-ewcf-admin.php:35
+#: includes/class-ewcf-admin.php:35 includes/class-ewcf-admin.php:429
+msgid "Forms"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:55
+msgid "Form deleted."
+msgstr ""
+
+#. %d: position of the file in the list
+#: includes/class-ewcf-admin-forms.php:58 includes/class-ewcf-admin.php:143
+#: includes/class-ewcf-admin.php:216 includes/class-ewcf-form.php:38
+#: includes/class-ewcf-privacy.php:48
+msgid "Name"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:58
+msgid "Recipient"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:58
+#: includes/class-ewcf-admin-forms.php:364
+msgid "Upload"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:58 includes/class-ewcf-admin.php:34
+#: includes/class-ewcf-admin.php:34 includes/class-ewcf-admin.php:80
+msgid "Submissions"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:58
+msgid "Actions"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:66
+#: includes/class-ewcf-admin-forms.php:199
+msgid "Yes"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:66
+msgid "No"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:69
+msgid "Edit"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:74
+msgid "Duplicate"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:77
+msgid ""
+"Delete this form? The shortcode will then show nothing. Stored submissions "
+"are kept until they are deleted automatically."
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:81 includes/class-ewcf-admin.php:135
+msgid "Delete"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:90
+msgid "New form"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:94
+msgid "Name of the new form"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:95
+msgid "Name, e.g. Callback request"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:96
+msgid "Create"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:97
+msgid ""
+"The ID for the shortcode is generated from the name. It stays the same if "
+"you rename the form later."
+msgstr ""
+
+#. %d: number of days
+#: includes/class-ewcf-admin.php:109
+msgid ""
+"Submissions are deleted automatically, together with their files, %d day "
+"after they are received."
+msgid_plural ""
+"Submissions are deleted automatically, together with their files, %d days "
+"after they are received."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-ewcf-admin.php:117
+msgid "All"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:119
+msgid "(deleted)"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:123
+msgid "Please select entries first."
+msgstr ""
+
+#: includes/class-ewcf-admin.php:123
+msgid "Permanently delete the selected submissions and their files?"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:130 includes/class-ewcf-admin.php:132
+msgid "Bulk actions"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:133
+msgid "Mark as unread"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:134
+msgid "Mark as read"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:137
+msgid "Apply"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:142
+msgid "Select all"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:143 includes/class-ewcf-admin.php:212
+msgid "Received"
+msgstr ""
+
+#. %d: position of the file in the list
+#: includes/class-ewcf-admin.php:143 includes/class-ewcf-admin.php:217
+#: includes/class-ewcf-form.php:39 includes/class-ewcf-privacy.php:49
+#: includes/class-ewcf-view.php:206
+msgid "Email"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:143
+msgid "Selection"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:143 includes/class-ewcf-admin.php:224
+#: includes/class-ewcf-settings.php:60
+msgid "Files"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:143 includes/class-ewcf-admin.php:213
+msgid "Deleted on"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:147
+msgid "No submissions yet."
+msgstr ""
+
+#. %s: name of the sender
+#: includes/class-ewcf-admin.php:155
+msgid "Select submission from %s"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:193
+msgid "Submission"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:193
+msgid "This submission does not exist (any more)."
+msgstr ""
+
+#: includes/class-ewcf-admin.php:193 includes/class-ewcf-admin.php:203
+msgid "Back to list"
+msgstr ""
+
+#. %s: name of the sender
+#: includes/class-ewcf-admin.php:202 includes/class-ewcf-view.php:157
+msgid "Submission from %s"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:206
+msgid "Notification sent again."
+msgstr ""
+
+#: includes/class-ewcf-admin.php:208
+msgid ""
+"The email could not be sent. Please check the mail settings of the website."
+msgstr ""
+
+#: includes/class-ewcf-admin.php:214
+msgid "View link"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:214
+msgid ""
+"Accessible without login, valid until automatic deletion. Same link as in "
+"the notification email."
+msgstr ""
+
+#. %d: position of the file in the list
+#: includes/class-ewcf-admin.php:218 includes/class-ewcf-form.php:40
+#: includes/class-ewcf-privacy.php:50 includes/class-ewcf-view.php:209
+msgid "Phone"
+msgstr ""
+
+#. %d: position of the file in the list
+#: includes/class-ewcf-admin.php:222 includes/class-ewcf-form.php:41
+#: includes/class-ewcf-privacy.php:55 includes/class-ewcf-view.php:216
+msgid "Message"
+msgstr ""
+
+#. %d: position of the file
+#: includes/class-ewcf-admin.php:229 includes/class-ewcf-view.php:227
+msgid "Open PDF %d"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:245
+msgid "Resend notification"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:248
+msgid ""
+"The form of this submission has been deleted, so the notification cannot be "
+"resent."
+msgstr ""
+
+#: includes/class-ewcf-admin.php:250
+msgid "Permanently delete this submission and its files?"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:254
+msgid "Delete now"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:36 includes/class-ewcf-admin.php:36
+msgid "Settings"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:371 includes/class-ewcf-admin.php:375
+#: includes/class-ewcf-admin.php:379
+msgid "Not found."
+msgstr ""
+
+#: includes/class-ewcf-admin.php:421
+msgid "General settings"
+msgstr ""
+
+#. %s: link to the forms page
+#: includes/class-ewcf-admin.php:428
+msgid ""
+"Applies to all forms. Recipient, subject, fields and upload are set per form"
+" under %s."
+msgstr ""
+
+#: includes/class-ewcf-admin.php:440
+msgid "Retention (days)"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:442
+msgid "Submissions and files are deleted automatically after this period."
+msgstr ""
+
+#: includes/class-ewcf-admin.php:442
+msgid "The value is defined in wp-config.php."
+msgstr ""
+
+#: includes/class-ewcf-admin.php:445
+msgid "Link to privacy policy"
+msgstr ""
+
+#: includes/class-ewcf-admin.php:447
+msgid "Empty = privacy page from the WordPress settings."
+msgstr ""
+
+#: includes/class-ewcf-admin.php:456
+msgid ""
+"Optional. Turnstile is only active if both keys are entered. Spam protection"
+" via honeypot, time token and rate limit is always on."
+msgstr ""
+
+#. %d: number of submissions
+#: includes/class-ewcf-admin.php:83
+msgid "%d submission deleted."
+msgid_plural "%d submissions deleted."
+msgstr[0] ""
+msgstr[1] ""
+
+#. %d: number of submissions
+#: includes/class-ewcf-admin.php:95
+msgid "%d submission marked as read."
+msgid_plural "%d submissions marked as read."
+msgstr[0] ""
+msgstr[1] ""
+
+#. %d: number of submissions
+#: includes/class-ewcf-admin.php:98
+msgid "%d submission marked as unread."
+msgid_plural "%d submissions marked as unread."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-ewcf-form.php:132
+msgid "(optional)"
+msgstr ""
+
+#. 1: allowed formats such as "JPG, PNG", 2: maximum size per file in MB, 3:
+#. maximum number of files
+#: includes/class-ewcf-form.php:137
+msgid "%1$s, up to %2$d MB per file, one file at most."
+msgid_plural "%1$s, up to %2$d MB per file, %3$d files at most."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-ewcf-form.php:150
+msgid "Your name"
+msgstr ""
+
+#: includes/class-ewcf-form.php:156
+msgid "Your email address"
+msgstr ""
+
+#: includes/class-ewcf-form.php:160
+msgid "Your phone number"
+msgstr ""
+
+#: includes/class-ewcf-form.php:183
+msgid "Please choose"
+msgstr ""
+
+#: includes/class-ewcf-form.php:207
+msgid "Your message"
+msgstr ""
+
+#: includes/class-ewcf-form.php:220
+msgid "Drag files here or <u>browse</u>"
+msgstr ""
+
+#: includes/class-ewcf-form.php:229
+msgid "Please leave empty"
+msgstr ""
+
+#: includes/class-ewcf-form.php:239
+msgid "Send request"
+msgstr ""
+
+#. %d: number of days
+#: includes/class-ewcf-form.php:247
+msgid ""
+"We use your details and files only to process your request and delete them "
+"after %d day."
+msgid_plural ""
+"We use your details and files only to process your request and delete them "
+"after %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#. %d: number of days
+#: includes/class-ewcf-form.php:250
+msgid ""
+"We use your details only to process your request and delete them after %d "
+"day."
+msgid_plural ""
+"We use your details only to process your request and delete them after %d "
+"days."
+msgstr[0] ""
+msgstr[1] ""
+
+#. %s: URL of the privacy policy
+#: includes/class-ewcf-form.php:258
+msgid "More in our <a href=\"%s\">privacy policy</a>."
+msgstr ""
+
+#: includes/class-ewcf-form.php:27
+msgid "FILE"
+msgstr ""
+
+#: includes/class-ewcf-form.php:271
+msgid "Summary of your details"
+msgstr ""
+
+#: includes/class-ewcf-form.php:276
+msgid ""
+"Please enable JavaScript to submit the form, or write to us directly by "
+"email."
+msgstr ""
+
+#. 1: file name, 2: allowed formats such as "JPG, PNG"
+#: includes/class-ewcf-form.php:29
+msgid "“%1$s”: only %2$s are allowed."
+msgstr ""
+
+#. 1: file name, 2: maximum size in MB
+#: includes/class-ewcf-form.php:31
+msgid "“%1$s” is larger than %2$d MB."
+msgstr ""
+
+#. %d: maximum number of files
+#: includes/class-ewcf-form.php:33
+msgid "A maximum of %d files is allowed."
+msgstr ""
+
+#. %s: file name
+#: includes/class-ewcf-form.php:35
+msgid "Remove file: %s"
+msgstr ""
+
+#. %d: position of the file in the list
+#: includes/class-ewcf-form.php:37
+msgid "Sent file %d"
+msgstr ""
+
+#. %s: field label
+#: includes/class-ewcf-form.php:43
+msgid "Please choose at least one option for “%s”."
+msgstr ""
+
+#. %s: field label
+#: includes/class-ewcf-form.php:44
+msgid "Sending failed. Please try again."
+msgstr ""
+
+#. %s: field label
+#: includes/class-ewcf-form.php:45
+msgid "No connection. Please check your internet connection and try again."
+msgstr ""
+
+#: includes/class-ewcf-privacy.php:47
+msgid "Received (UTC)"
+msgstr ""
+
+#: includes/class-ewcf-privacy.php:56
+msgid "Number of files"
+msgstr ""
+
+#: includes/class-ewcf-privacy.php:59
+msgid "Contact form submissions"
+msgstr ""
+
+#. %d: number of days
+#: includes/class-ewcf-privacy.php:89
+msgid ""
+"Via the contact form we collect your name, email address, optionally a phone"
+" number, the message, possibly a selection from predefined options and, if "
+"upload is enabled, optionally uploaded files. The data is used solely to "
+"process the request. It is stored in the admin area of the website and "
+"deleted automatically after %d day. The IP address is not stored; to prevent"
+" abuse it is only used as an irreversible hash for one hour at most. "
+"Uploaded images are re-encoded, which removes metadata such as location "
+"data. PDF files are stored unchanged."
+msgid_plural ""
+"Via the contact form we collect your name, email address, optionally a phone"
+" number, the message, possibly a selection from predefined options and, if "
+"upload is enabled, optionally uploaded files. The data is used solely to "
+"process the request. It is stored in the admin area of the website and "
+"deleted automatically after %d days. The IP address is not stored; to "
+"prevent abuse it is only used as an irreversible hash for one hour at most. "
+"Uploaded images are re-encoded, which removes metadata such as location "
+"data. PDF files are stored unchanged."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-ewcf-privacy.php:98
+msgid ""
+"To protect against automated abuse, the form uses Cloudflare Turnstile. When"
+" the form is loaded and submitted, technical data (including IP address and "
+"browser information) is transmitted to Cloudflare."
+msgstr ""
+
+#: includes/class-ewcf-settings.php:189
+msgid "Text input"
+msgstr ""
+
+#: includes/class-ewcf-settings.php:190
+msgid "Checkboxes"
+msgstr ""
+
+#: includes/class-ewcf-settings.php:191
+msgid "Radio buttons"
+msgstr ""
+
+#: includes/class-ewcf-settings.php:192
+msgid "Dropdown"
+msgstr ""
+
+#: includes/class-ewcf-settings.php:199
+msgid "Full width"
+msgstr ""
+
+#: includes/class-ewcf-settings.php:236
+msgid "Subject"
+msgstr ""
+
+#: includes/class-ewcf-settings.php:247
+msgid "Your request"
+msgstr ""
+
+#: includes/class-ewcf-settings.php:53
+msgid "New request via the website"
+msgstr ""
+
+#: includes/class-ewcf-settings.php:54
+msgid ""
+"Thank you, we have received your request. We will get back to you as soon as"
+" possible."
+msgstr ""
+
+#: includes/class-ewcf-settings.php:89
+msgid "Default"
+msgstr ""
+
+#: includes/class-ewcf-submit.php:186
+msgid "Unknown form."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:192
+msgid ""
+"The session has expired or the form was submitted too quickly. Please wait a"
+" moment and try again."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:198 includes/class-ewcf-submit.php:277
+msgid "Too many requests in a short time. Please try again later."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:203
+msgid "The spam check failed. Please reload the page and try again."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:214
+msgid "Please enter your name."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:220
+msgid "Please enter an email address or a phone number."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:224
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:228
+msgid "Please enter your phone number."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:231
+msgid "The phone number contains invalid characters."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:234
+msgid "Please describe your request in a few words."
+msgstr ""
+
+#. %s: field label
+#: includes/class-ewcf-submit.php:260
+msgid "Please fill in the field “%s”."
+msgstr ""
+
+#. %s: field label
+#: includes/class-ewcf-submit.php:262
+msgid "Please choose an option for “%s”."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:274
+msgid "The session has expired. Please reload the page and try again."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:289
+msgid ""
+"File upload is currently not possible. Please send your request without a "
+"file."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:318
+msgid "Your request could not be saved. Please try again later."
+msgstr ""
+
+#. %d: maximum number of files
+#: includes/class-ewcf-submit.php:388
+msgid "Please upload one file at most."
+msgid_plural "Please upload no more than %d files."
+msgstr[0] ""
+msgstr[1] ""
+
+#. %d: maximum size per file in MB
+#: includes/class-ewcf-submit.php:406
+msgid "A file is too large (maximum %d MB per file)."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:412
+msgid "A file could not be uploaded. Please try again."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:418
+msgid "Invalid upload."
+msgstr ""
+
+#. %s: allowed formats such as "JPG, PNG"
+#: includes/class-ewcf-submit.php:434
+msgid "Only files in the following formats are allowed: %s."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:442
+msgid "A file is not a valid image."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:445
+msgid "An image has too high a resolution. Please reduce its size."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:451
+msgid "A file is not a valid PDF."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:460
+msgid "An image could not be processed. Please try another image or format."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:480
+msgid "A file could not be saved."
+msgstr ""
+
+#: includes/class-ewcf-submit.php:495
+msgid "[Sent again]"
+msgstr ""
+
+#. %s: host name of the website
+#: includes/class-ewcf-submit.php:500
+msgid "New request via the form on %s"
+msgstr ""
+
+#. %s: name of the sender
+#: includes/class-ewcf-submit.php:503
+msgid "Name: %s"
+msgstr ""
+
+#. %s: email address of the sender
+#: includes/class-ewcf-submit.php:505
+msgid "Email: %s"
+msgstr ""
+
+#. %s: phone number of the sender
+#: includes/class-ewcf-submit.php:507
+msgid "Phone: %s"
+msgstr ""
+
+#. %s: name of the form
+#: includes/class-ewcf-submit.php:511
+msgid "Form: %s"
+msgstr ""
+
+#. %d: number of uploaded files
+#: includes/class-ewcf-submit.php:518
+msgid "Files: %d"
+msgstr ""
+
+#: includes/class-ewcf-submit.php:524
+msgid "Message:"
+msgstr ""
+
+#: includes/class-ewcf-submit.php:527
+msgid ""
+"View the request with all files (no login needed, also on a smartphone):"
+msgstr ""
+
+#: includes/class-ewcf-submit.php:530
+msgid "In the WordPress admin area (login required):"
+msgstr ""
+
+#. %d: number of days
+#: includes/class-ewcf-submit.php:535
+msgid "The request is deleted automatically after %d day."
+msgid_plural "The request is deleted automatically after %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#. %s: date and time
+#: includes/class-ewcf-view.php:190
+msgid "Received: %s"
+msgstr ""
+
+#: includes/class-ewcf-view.php:194
+msgid "Call"
+msgstr ""
+
+#: includes/class-ewcf-view.php:197
+msgid "Write email"
+msgstr ""
+
+#. %d: number of files
+#: includes/class-ewcf-view.php:222
+msgid "Files (%d)"
+msgstr ""
+
+#. %d: position of the photo
+#: includes/class-ewcf-view.php:232
+msgid "Photo %d"
+msgstr ""
+
+#. %s: date
+#: includes/class-ewcf-view.php:240
+msgid ""
+"This request will be deleted automatically on %s. The link is meant for you "
+"only."
+msgstr ""
+
+#: includes/class-ewcf-view.php:245
+msgid "Original"
+msgstr ""
+
+#: includes/class-ewcf-view.php:245
+msgid "Close"
+msgstr ""
+
+#: includes/class-ewcf-view.php:247
+msgid "Back"
+msgstr ""
+
+#: includes/class-ewcf-view.php:247
+msgid "Next"
+msgstr ""
+
+#: includes/class-ewcf-view.php:78
+msgid "Not available"
+msgstr ""
+
+#: includes/class-ewcf-view.php:79
+msgid "Link invalid or expired"
+msgstr ""
+
+#: includes/class-ewcf-view.php:79
+msgid "This request is no longer available."
+msgstr ""

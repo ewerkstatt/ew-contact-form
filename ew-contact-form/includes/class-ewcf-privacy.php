@@ -1,6 +1,6 @@
 <?php
 /**
- * Einbindung in die WordPress-Werkzeuge für Datenschutz (Export, Löschung, Textvorschlag).
+ * Integration with the WordPress privacy tools (export, erasure, policy text suggestion).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -44,19 +44,19 @@ class EWCF_Privacy {
 				continue;
 			}
 			$data = array(
-				array( 'name' => 'Eingang (UTC)', 'value' => $row['created_at'] ),
-				array( 'name' => 'Name', 'value' => $row['name'] ),
-				array( 'name' => 'E-Mail', 'value' => $row['email'] ),
-				array( 'name' => 'Telefon', 'value' => $row['phone'] ),
+				array( 'name' => __( 'Received (UTC)', 'ew-contact-form' ), 'value' => $row['created_at'] ),
+				array( 'name' => __( 'Name', 'ew-contact-form' ), 'value' => $row['name'] ),
+				array( 'name' => __( 'Email', 'ew-contact-form' ), 'value' => $row['email'] ),
+				array( 'name' => __( 'Phone', 'ew-contact-form' ), 'value' => $row['phone'] ),
 			);
 			foreach ( EWCF_Storage::fields_of_row( $row ) as $fd ) {
 				$data[] = array( 'name' => $fd['label'], 'value' => $fd['value'] );
 			}
-			$data[]  = array( 'name' => 'Nachricht', 'value' => $row['message'] );
-			$data[]  = array( 'name' => 'Anzahl Dateien', 'value' => count( EWCF_Storage::decode_files( $row['files'] ) ) );
+			$data[]  = array( 'name' => __( 'Message', 'ew-contact-form' ), 'value' => $row['message'] );
+			$data[]  = array( 'name' => __( 'Number of files', 'ew-contact-form' ), 'value' => count( EWCF_Storage::decode_files( $row['files'] ) ) );
 			$items[] = array(
 				'group_id'    => 'ewcf-submissions',
-				'group_label' => 'Anfragen über das Kontaktformular',
+				'group_label' => __( 'Contact form submissions', 'ew-contact-form' ),
 				'item_id'     => 'ewcf-' . $id,
 				'data'        => $data,
 			);
@@ -83,12 +83,19 @@ class EWCF_Privacy {
 		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
 			return;
 		}
-		$text = sprintf(
-			'<p>Über das Kontaktformular erheben wir Name, E-Mail-Adresse, optional Telefonnummer, die Nachricht, gegebenenfalls eine Auswahl aus vorgegebenen Möglichkeiten und, sofern der Upload aktiviert ist, optional hochgeladene Dateien. Die Daten dienen ausschließlich der Bearbeitung der Anfrage. Sie werden im Backend der Website gespeichert und nach %d Tagen automatisch gelöscht. Die IP-Adresse wird nicht gespeichert; zur Missbrauchsabwehr wird sie nur als nicht umkehrbarer Hash für höchstens eine Stunde verwendet. Hochgeladene Bilder werden neu kodiert, dabei werden Metadaten wie Standortangaben entfernt. PDF-Dateien werden unverändert gespeichert.</p>',
-			EWCF_Settings::retention_days()
-		);
+		$days = EWCF_Settings::retention_days();
+		$text = '<p>' . sprintf(
+			/* translators: %d: number of days */
+			_n(
+				'Via the contact form we collect your name, email address, optionally a phone number, the message, possibly a selection from predefined options and, if upload is enabled, optionally uploaded files. The data is used solely to process the request. It is stored in the admin area of the website and deleted automatically after %d day. The IP address is not stored; to prevent abuse it is only used as an irreversible hash for one hour at most. Uploaded images are re-encoded, which removes metadata such as location data. PDF files are stored unchanged.',
+				'Via the contact form we collect your name, email address, optionally a phone number, the message, possibly a selection from predefined options and, if upload is enabled, optionally uploaded files. The data is used solely to process the request. It is stored in the admin area of the website and deleted automatically after %d days. The IP address is not stored; to prevent abuse it is only used as an irreversible hash for one hour at most. Uploaded images are re-encoded, which removes metadata such as location data. PDF files are stored unchanged.',
+				$days,
+				'ew-contact-form'
+			),
+			$days
+		) . '</p>';
 		if ( '' !== (string) get_option( EWCF_Settings::OPT_TS_SITE, '' ) && '' !== (string) get_option( EWCF_Settings::OPT_TS_SECRET, '' ) ) {
-			$text .= '<p>Zum Schutz vor automatisiertem Missbrauch nutzt das Formular Cloudflare Turnstile. Dabei werden beim Laden und Absenden technische Daten (u. a. IP-Adresse, Browserinformationen) an Cloudflare übermittelt.</p>';
+			$text .= '<p>' . __( 'To protect against automated abuse, the form uses Cloudflare Turnstile. When the form is loaded and submitted, technical data (including IP address and browser information) is transmitted to Cloudflare.', 'ew-contact-form' ) . '</p>';
 		}
 		wp_add_privacy_policy_content( 'EW Contact Form', wp_kses_post( wpautop( $text, false ) ) );
 	}

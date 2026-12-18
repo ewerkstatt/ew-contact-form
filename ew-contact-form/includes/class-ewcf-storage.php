@@ -1,6 +1,6 @@
 <?php
 /**
- * Datenbank, Dateispeicher und automatische Löschung nach Ablauf der Aufbewahrungsfrist.
+ * Database, file storage and automatic deletion after the retention period.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -11,7 +11,7 @@ class EWCF_Storage {
 
 	const DB_VERSION = '4';
 	const THUMB_EDGE = 480;  // Vorschau im Raster.
-	const VIEW_EDGE  = 1600; // Anzeige in der Lightbox (spart mobile Daten).
+	const VIEW_EDGE  = 1600; // Display size in the lightbox (saves mobile data).
 	const CRON_HOOK  = 'ewcf_daily_cleanup';
 	const DIR_NAME   = 'ew-contact-form';
 
@@ -103,7 +103,7 @@ class EWCF_Storage {
 		if ( ! file_exists( $htaccess ) ) {
 			file_put_contents(
 				$htaccess,
-				"# Direktzugriff gesperrt. Dateien werden nur ueber das WordPress-Backend ausgeliefert.\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n"
+				"# Direct access blocked. Files are only delivered through the WordPress admin area.\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n"
 			);
 		}
 		$index = $dir . '/index.php';
@@ -113,7 +113,7 @@ class EWCF_Storage {
 		return $dir;
 	}
 
-	/** Nur eigene, zufällig erzeugte Dateinamen sind zulässig. */
+	/** Only our own, randomly generated file names are valid. */
 	public static function valid_filename( $name ) {
 		return is_string( $name ) && 1 === preg_match( '/^[a-f0-9]{32}\.(jpg|png|webp|gif|pdf)$/', $name );
 	}
@@ -133,7 +133,7 @@ class EWCF_Storage {
 		}
 	}
 
-	/** Pfad einer verkleinerten Variante ('t' = Vorschau, 'v' = Anzeige). Nur für Bilder. */
+	/** Path of a resized variant ('t' = preview, 'v' = display). Images only. */
 	public static function variant_path( $name, $suffix ) {
 		if ( ! self::valid_filename( $name ) || 'pdf' === pathinfo( $name, PATHINFO_EXTENSION ) || ! in_array( $suffix, array( 't', 'v' ), true ) ) {
 			return '';
@@ -143,7 +143,7 @@ class EWCF_Storage {
 
 	/**
 	 * Liefert die verkleinerte Variante eines Bildes und erzeugt sie beim ersten Abruf.
-	 * Ist das Original nicht größer als die Zielgröße, wird das Original verwendet.
+	 * If the original is not larger than the target size, the original is used.
 	 *
 	 * @return array|null array( 'path' => string ) oder null.
 	 */
@@ -176,10 +176,10 @@ class EWCF_Storage {
 	}
 
 	/* ---------------------------------------------------------------
-	 * Datensätze
+	 * Records
 	 * ------------------------------------------------------------- */
 
-	/** Zufälliger 256-Bit-Token (64 Hex-Zeichen) für den öffentlichen Ansichtslink. */
+	/** Random 256-bit token (64 hex characters) for the public view link. */
 	public static function new_token() {
 		return bin2hex( random_bytes( 32 ) );
 	}
@@ -197,7 +197,7 @@ class EWCF_Storage {
 		return $row ? $row : null;
 	}
 
-	/** Token einer Anfrage; für ältere Anfragen ohne Token wird er bei Bedarf erzeugt. */
+	/** Token of a submission; for older submissions without a token it is created on demand. */
 	public static function ensure_token( array $row ) {
 		global $wpdb;
 		if ( self::valid_token( $row['view_token'] ) ) {
@@ -249,7 +249,7 @@ class EWCF_Storage {
 	}
 
 	/**
-	 * Angaben einer Anfrage aus eigenen Feldern, bei älteren Anfragen aus Zusatz- und Auswahlfeld.
+	 * Details of a submission from custom fields; for older submissions from the extra and choice field.
 	 *
 	 * @return array[] label, type ('text', 'checkbox', 'radio', 'select'), value.
 	 */
@@ -272,7 +272,7 @@ class EWCF_Storage {
 		return $out;
 	}
 
-	/** Werte aller Auswahlfelder (Checkbox, Radio, Dropdown) für die Anfragenliste. */
+	/** Values of all choice fields (checkbox, radio, dropdown) for the submission list. */
 	public static function choice_summary( array $row ) {
 		$vals = array();
 		foreach ( self::fields_of_row( $row ) as $f ) {
@@ -301,12 +301,12 @@ class EWCF_Storage {
 		return false !== $wpdb->delete( self::table(), array( 'id' => (int) $id ), array( '%d' ) );
 	}
 
-	/** Löschtermin (Timestamp) für einen Datensatz. */
+	/** Deletion time (timestamp) for a record. */
 	public static function expires_at( $created_at ) {
 		return strtotime( $created_at . ' UTC' ) + EWCF_Settings::retention_days() * DAY_IN_SECONDS;
 	}
 
-	/** Cron: alles löschen, was älter als die Aufbewahrungsfrist ist. */
+	/** Cron: delete everything older than the retention period. */
 	public static function cleanup() {
 		global $wpdb;
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - EWCF_Settings::retention_days() * DAY_IN_SECONDS );
@@ -322,7 +322,7 @@ class EWCF_Storage {
 		// Verwaiste Dateien (z. B. nach abgebrochenem Speichern) nach 2 Tagen entfernen.
 		self::purge_orphans();
 
-		// Abgelaufene Token-Marker und Rate-Limit-Zähler.
+		// Expired token markers and rate-limit counters.
 		EWCF_Submit::purge_markers();
 	}
 

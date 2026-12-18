@@ -1,9 +1,9 @@
 <?php
 /**
- * Shortcode [ew_contact_form] und Frontend-Assets.
+ * Shortcode [ew_contact_form] and frontend assets.
  *
- * Attribute: theme="light" für helle Hintergründe (Standard: dark),
- * id="…" für ein bestimmtes Formular (Standard: default).
+ * Attributes: theme="light" for light backgrounds (default: dark),
+ * id="…" for a specific form (default: default).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,6 +15,35 @@ class EWCF_Form {
 	public static function init() {
 		add_shortcode( 'ew_contact_form', array( __CLASS__, 'render' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
+	}
+
+	/**
+	 * Texts used by assets/form.js. Passed to the script in the per-form config.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function js_strings() {
+		return array(
+			'fileBadge'  => __( 'FILE', 'ew-contact-form' ),
+			/* translators: 1: file name, 2: allowed formats such as "JPG, PNG" */
+			'badType'    => __( '“%1$s”: only %2$s are allowed.', 'ew-contact-form' ),
+			/* translators: 1: file name, 2: maximum size in MB */
+			'tooLarge'   => __( '“%1$s” is larger than %2$d MB.', 'ew-contact-form' ),
+			/* translators: %d: maximum number of files */
+			'tooMany'    => __( 'A maximum of %d files is allowed.', 'ew-contact-form' ),
+			/* translators: %s: file name */
+			'removeFile' => __( 'Remove file: %s', 'ew-contact-form' ),
+			/* translators: %d: position of the file in the list */
+			'sentFile'   => __( 'Sent file %d', 'ew-contact-form' ),
+			'name'       => __( 'Name', 'ew-contact-form' ),
+			'email'      => __( 'Email', 'ew-contact-form' ),
+			'phone'      => __( 'Phone', 'ew-contact-form' ),
+			'message'    => __( 'Message', 'ew-contact-form' ),
+			/* translators: %s: field label */
+			'pickOne'    => __( 'Please choose at least one option for “%s”.', 'ew-contact-form' ),
+			'failed'     => __( 'Sending failed. Please try again.', 'ew-contact-form' ),
+			'offline'    => __( 'No connection. Please check your internet connection and try again.', 'ew-contact-form' ),
+		);
 	}
 
 	public static function register_assets() {
@@ -35,7 +64,7 @@ class EWCF_Form {
 		$form_id = sanitize_key( $atts['id'] );
 		$form    = EWCF_Settings::form( $form_id );
 		if ( ! $form ) {
-			return current_user_can( EWCF_Admin::cap() ) ? '<!-- EW Contact Form: Formular "' . esc_html( $form_id ) . '" nicht gefunden -->' : '';
+			return current_user_can( EWCF_Admin::cap() ) ? '<!-- EW Contact Form: form "' . esc_html( $form_id ) . '" not found -->' : '';
 		}
 		if ( '' === $form_id ) {
 			$form_id = EWCF_Settings::DEFAULT_FORM;
@@ -59,8 +88,9 @@ class EWCF_Form {
 			wp_enqueue_script( 'ewcf-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, array( 'in_footer' => true, 'strategy' => 'async' ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 		}
 
-		// Konfiguration je Formular, damit mehrere Formulare auf einer Seite möglich sind.
+		// Config per form, so that several forms can share a page.
 		$cfg = array(
+			'i18n'      => self::js_strings(),
 			'tokenUrl'  => esc_url_raw( rest_url( EWCF_Submit::NS . '/token' ) ),
 			'submitUrl' => esc_url_raw( rest_url( EWCF_Submit::NS . '/submit' ) ),
 			'formId'    => $form_id,
@@ -86,7 +116,7 @@ class EWCF_Form {
 		);
 
 		$uid     = wp_unique_id( 'ewcf-' );
-		// CSS-ID je Formular (ewcf-<Formular-ID>); steht dasselbe Formular mehrfach auf der Seite, bekommt nur das erste die ID.
+		// CSS ID per form (ewcf-<form id>); if the same form appears more than once on a page, only the first one gets the ID.
 		static $used_ids = array();
 		$css_id = '';
 		if ( ! isset( $used_ids[ $form_id ] ) ) {
@@ -98,9 +128,17 @@ class EWCF_Form {
 			$privacy = (string) get_privacy_policy_url();
 		}
 		$limit_mb  = max( 1, (int) floor( $max_bytes / 1048576 ) );
+		$days      = EWCF_Settings::retention_days();
+		$opt       = '<span class="ewcf__opt">' . esc_html__( '(optional)', 'ew-contact-form' ) . '</span>';
 		$upload_hint = '' !== $form['upload_hint']
 			? (string) $form['upload_hint']
-			: sprintf( '%s, bis %d MB je Datei, höchstens %d Dateien.', $formats, $limit_mb, $max_files );
+			: sprintf(
+				/* translators: 1: allowed formats such as "JPG, PNG", 2: maximum size per file in MB, 3: maximum number of files */
+				_n( '%1$s, up to %2$d MB per file, one file at most.', '%1$s, up to %2$d MB per file, %3$d files at most.', $max_files, 'ew-contact-form' ),
+				$formats,
+				$limit_mb,
+				$max_files
+			);
 
 		ob_start();
 		?>
@@ -109,17 +147,17 @@ class EWCF_Form {
 				<input type="hidden" name="form_id" value="<?php echo esc_attr( $form_id ); ?>">
 
 				<div class="ewcf__field">
-					<label for="<?php echo esc_attr( $uid ); ?>-name">Ihr Name <span aria-hidden="true">*</span></label>
+					<label for="<?php echo esc_attr( $uid ); ?>-name"><?php esc_html_e( 'Your name', 'ew-contact-form' ); ?> <span aria-hidden="true">*</span></label>
 					<input type="text" id="<?php echo esc_attr( $uid ); ?>-name" name="name" required maxlength="100" autocomplete="name">
 				</div>
 
 				<div class="ewcf__row">
 					<div class="ewcf__field">
-						<label for="<?php echo esc_attr( $uid ); ?>-email">Ihre E-Mail-Adresse <?php echo $email_req ? '<span aria-hidden="true">*</span>' : '<span class="ewcf__opt">(optional)</span>'; ?></label>
+						<label for="<?php echo esc_attr( $uid ); ?>-email"><?php esc_html_e( 'Your email address', 'ew-contact-form' ); ?> <?php echo $email_req ? '<span aria-hidden="true">*</span>' : $opt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
 						<input type="email" id="<?php echo esc_attr( $uid ); ?>-email" name="email"<?php echo $email_req ? ' required' : ''; ?> maxlength="190" autocomplete="email">
 					</div>
 					<div class="ewcf__field">
-						<label for="<?php echo esc_attr( $uid ); ?>-phone">Ihre Telefonnummer <?php echo $phone_req ? '<span aria-hidden="true">*</span>' : '<span class="ewcf__opt">(optional)</span>'; ?></label>
+						<label for="<?php echo esc_attr( $uid ); ?>-phone"><?php esc_html_e( 'Your phone number', 'ew-contact-form' ); ?> <?php echo $phone_req ? '<span aria-hidden="true">*</span>' : $opt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
 						<input type="tel" id="<?php echo esc_attr( $uid ); ?>-phone" name="phone"<?php echo $phone_req ? ' required' : ''; ?> maxlength="40" autocomplete="tel" inputmode="tel">
 					</div>
 				</div>
@@ -129,7 +167,7 @@ class EWCF_Form {
 					<?php
 					$fid  = $uid . '-f' . (int) $n;
 					$req  = ! empty( $fd['required'] );
-					$mark = $req ? '<span aria-hidden="true">*</span>' : '<span class="ewcf__opt">(optional)</span>';
+					$mark = $req ? '<span aria-hidden="true">*</span>' : $opt;
 					$name = 'ewcf_f[' . $fd['key'] . ']';
 					$wcls = ' ewcf__w-' . ( isset( $fd['width'] ) && isset( EWCF_Settings::field_widths()[ $fd['width'] ] ) ? $fd['width'] : '100' );
 					?>
@@ -142,7 +180,7 @@ class EWCF_Form {
 						<div class="ewcf__field<?php echo esc_attr( $wcls ); ?>">
 							<label for="<?php echo esc_attr( $fid ); ?>"><?php echo esc_html( $fd['label'] ); ?> <?php echo $mark; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
 							<select id="<?php echo esc_attr( $fid ); ?>" name="<?php echo esc_attr( $name ); ?>" data-ewcf-field="<?php echo esc_attr( $fd['key'] ); ?>"<?php echo $req ? ' required' : ''; ?>>
-								<option value="">Bitte wählen</option>
+								<option value=""><?php esc_html_e( 'Please choose', 'ew-contact-form' ); ?></option>
 								<?php foreach ( $fd['options'] as $opt ) : ?>
 									<option value="<?php echo esc_attr( $opt ); ?>"><?php echo esc_html( $opt ); ?></option>
 								<?php endforeach; ?>
@@ -166,7 +204,7 @@ class EWCF_Form {
 				<?php if ( $fields ) : ?></div><?php endif; ?>
 
 				<div class="ewcf__field">
-					<label for="<?php echo esc_attr( $uid ); ?>-msg">Ihre Nachricht <span aria-hidden="true">*</span></label>
+					<label for="<?php echo esc_attr( $uid ); ?>-msg"><?php esc_html_e( 'Your message', 'ew-contact-form' ); ?> <span aria-hidden="true">*</span></label>
 					<textarea id="<?php echo esc_attr( $uid ); ?>-msg" name="message" rows="6" required minlength="10" maxlength="5000"<?php echo '' !== $form['message_hint'] ? ' aria-describedby="' . esc_attr( $uid ) . '-msg-hint"' : ''; ?>></textarea>
 					<?php if ( '' !== $form['message_hint'] ) : ?>
 						<p class="ewcf__hint" id="<?php echo esc_attr( $uid ); ?>-msg-hint"><?php echo esc_html( $form['message_hint'] ); ?></p>
@@ -175,20 +213,20 @@ class EWCF_Form {
 
 				<?php if ( $upload_on ) : ?>
 					<div class="ewcf__field">
-						<span class="ewcf__label" id="<?php echo esc_attr( $uid ); ?>-fl"><?php echo esc_html( $form['upload_label'] ); ?> <span class="ewcf__opt">(optional)</span></span>
+						<span class="ewcf__label" id="<?php echo esc_attr( $uid ); ?>-fl"><?php echo esc_html( $form['upload_label'] ); ?> <?php echo $opt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 						<label class="ewcf__drop" data-ewcf-drop for="<?php echo esc_attr( $uid ); ?>-files">
 							<input type="file" id="<?php echo esc_attr( $uid ); ?>-files" name="files[]" accept="<?php echo esc_attr( implode( ',', EWCF_Settings::upload_mimes( $form ) ) ); ?>" multiple aria-describedby="<?php echo esc_attr( $uid ); ?>-fh">
 							<svg class="ewcf__icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 16V5m0 0-4 4m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-							<span class="ewcf__droptext">Dateien hierher ziehen oder <u>auswählen</u></span>
+							<span class="ewcf__droptext"><?php echo wp_kses( __( 'Drag files here or <u>browse</u>', 'ew-contact-form' ), array( 'u' => array() ) ); ?></span>
 						</label>
 						<p class="ewcf__hint" id="<?php echo esc_attr( $uid ); ?>-fh"><?php echo esc_html( $upload_hint ); ?></p>
 						<ul class="ewcf__previews" data-ewcf-previews aria-live="polite"></ul>
 					</div>
 				<?php endif; ?>
 
-				<?php // Honeypot: für Menschen unsichtbar, von Screenreadern ausgeblendet. ?>
+				<?php // Honeypot: invisible to humans, hidden from screen readers. ?>
 				<div class="ewcf__hp" aria-hidden="true">
-					<label>Bitte leer lassen <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+					<label><?php esc_html_e( 'Please leave empty', 'ew-contact-form' ); ?> <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
 				</div>
 
 				<?php if ( $use_ts ) : ?>
@@ -198,14 +236,29 @@ class EWCF_Form {
 				<div class="ewcf__status" role="status" aria-live="polite" data-ewcf-status></div>
 
 				<button type="submit" class="ewcf__submit" data-ewcf-submit>
-					<span class="ewcf__submit-label">Anfrage senden</span>
+					<span class="ewcf__submit-label"><?php esc_html_e( 'Send request', 'ew-contact-form' ); ?></span>
 					<span class="ewcf__spinner" aria-hidden="true"></span>
 				</button>
 
 				<p class="ewcf__privacy">
-					Ihre Angaben<?php echo $upload_on ? ' und Dateien' : ''; ?> verwenden wir nur zur Bearbeitung Ihrer Anfrage und löschen sie nach <?php echo esc_html( EWCF_Settings::retention_days() ); ?> Tagen.
+					<?php
+					if ( $upload_on ) {
+						/* translators: %d: number of days */
+						$privacy_text = _n( 'We use your details and files only to process your request and delete them after %d day.', 'We use your details and files only to process your request and delete them after %d days.', $days, 'ew-contact-form' );
+					} else {
+						/* translators: %d: number of days */
+						$privacy_text = _n( 'We use your details only to process your request and delete them after %d day.', 'We use your details only to process your request and delete them after %d days.', $days, 'ew-contact-form' );
+					}
+					echo esc_html( sprintf( $privacy_text, $days ) );
+					?>
 					<?php if ( '' !== $privacy ) : ?>
-						Mehr dazu in der <a href="<?php echo esc_url( $privacy ); ?>">Datenschutzerklärung</a>.
+						<?php
+						echo wp_kses(
+							/* translators: %s: URL of the privacy policy */
+							sprintf( __( 'More in our <a href="%s">privacy policy</a>.', 'ew-contact-form' ), esc_url( $privacy ) ),
+							array( 'a' => array( 'href' => array() ) )
+						);
+						?>
 					<?php endif; ?>
 				</p>
 			</form>
@@ -215,12 +268,12 @@ class EWCF_Form {
 					<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></svg>
 					<p data-ewcf-done-text></p>
 				</div>
-				<p class="ewcf__summary-title">Ihre Angaben im Überblick</p>
+				<p class="ewcf__summary-title"><?php esc_html_e( 'Summary of your details', 'ew-contact-form' ); ?></p>
 				<dl class="ewcf__summary" data-ewcf-summary></dl>
 				<ul class="ewcf__thumbs" data-ewcf-thumbs></ul>
 			</div>
 
-			<noscript><p class="ewcf__hint">Bitte aktivieren Sie JavaScript, um das Formular abzusenden, oder schreiben Sie uns direkt per E-Mail.</p></noscript>
+			<noscript><p class="ewcf__hint"><?php esc_html_e( 'Please enable JavaScript to submit the form, or write to us directly by email.', 'ew-contact-form' ); ?></p></noscript>
 		</div>
 		<?php
 		return (string) ob_get_clean();

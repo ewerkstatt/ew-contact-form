@@ -1,0 +1,295 @@
+<h1>EW Contact Form: Installation and Usage</h1>
+
+<p>EW Contact Form is a WordPress plugin for contact forms. You can create several forms, each with its own recipient, subject, custom fields and optional file upload. Submissions are stored in the database, reported by email, and can be read in the admin area or through a view link that needs no login.</p>
+
+<p><strong>Note on the interface:</strong> The plugin is in English by default. A German (formal) translation is included and is used automatically when the site language is German (see <a href="#languages">Languages</a>). Menu items and buttons are quoted below as they appear in English.</p>
+
+<nav aria-label="Table of contents">
+<ol>
+<li><a href="#requirements">Requirements</a></li>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#embedding">Embedding a form on a page</a></li>
+<li><a href="#forms">Managing forms</a></li>
+<li><a href="#form-settings">Form settings</a></li>
+<li><a href="#custom-fields">Custom fields</a></li>
+<li><a href="#upload">File upload</a></li>
+<li><a href="#submissions">Handling submissions</a></li>
+<li><a href="#notification">Notification and view link</a></li>
+<li><a href="#languages">Languages</a></li>
+<li><a href="#general">General settings</a></li>
+<li><a href="#spam">Spam protection</a></li>
+<li><a href="#privacy">Privacy</a></li>
+<li><a href="#tracking">Tracking with Tag Manager</a></li>
+<li><a href="#styling">Styling</a></li>
+<li><a href="#server">Server notes</a></li>
+<li><a href="#updates">Updates</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ol>
+</nav>
+
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>WordPress 6.3 or later</li>
+<li>PHP 7.4 or later</li>
+<li>PHP extension <code>fileinfo</code></li>
+<li>GD or Imagick (for processing uploaded images)</li>
+</ul>
+
+<h2 id="installation">Installation</h2>
+<ol>
+<li>Download the plugin ZIP file. It contains the folder <code>ew-contact-form</code>.</li>
+<li>In the WordPress admin area, go to <strong>Plugins → Add New → Upload Plugin</strong> and select the ZIP file.</li>
+<li>Click <strong>Install Now</strong>, then <strong>Activate Plugin</strong>.</li>
+</ol>
+<p>After activation, the admin menu has a new entry <strong>EW Contact Form</strong> with the sub-items <strong>Submissions</strong>, <strong>Forms</strong> and <strong>Settings</strong>. A form with the ID <code>default</code> already exists.</p>
+<p>Users with the capability <code>manage_options</code> (normally administrators) can use the plugin. Developers can change the capability with the filter <code>ewcf_capability</code>.</p>
+
+<h2 id="embedding">Embedding a form on a page</h2>
+<p>Add a Shortcode block to the page and enter the shortcode:</p>
+<pre><code>[[ew_contact_form]]</code></pre>
+<p>This embeds the form <code>default</code>. To embed another form, pass its ID:</p>
+<pre><code>[[ew_contact_form id="callback"]]</code></pre>
+<p>The shortcodes of all forms are listed under <strong>EW Contact Form → Forms</strong> in the "Shortcode" column.</p>
+
+<h3 id="shortcode-attributes">Attributes</h3>
+<table>
+<thead>
+<tr><th>Attribute</th><th>Values</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>id</code></td><td>Form ID</td><td>Which form to display. Default: <code>default</code>.</td></tr>
+<tr><td><code>theme</code></td><td><code>dark</code> or <code>light</code></td><td>Colour scheme. Default: <code>dark</code> (for dark backgrounds). Use <code>theme="light"</code> on light pages.</td></tr>
+</tbody>
+</table>
+<p>Example for a form on a light background:</p>
+<pre><code>[[ew_contact_form id="callback" theme="light"]]</code></pre>
+<p>You can place several forms on the same page, and the same form more than once.</p>
+
+<h2 id="forms">Managing forms</h2>
+<p>Under <strong>EW Contact Form → Forms</strong> you see all forms with their name, shortcode and number of stored submissions.</p>
+
+<h3>Creating a form</h3>
+<ol>
+<li>Enter a name under "New form" and create the form.</li>
+<li>The form ID for the shortcode is generated from the name. The ID stays the same if you rename the form later.</li>
+<li>Configure the form and save.</li>
+</ol>
+<p>Rules for the ID:</p>
+<ul>
+<li>If the name consists only of digits, the plugin prefixes it with <code>form-</code>.</li>
+<li>An ID that still has stored submissions is not assigned again.</li>
+</ul>
+
+<h3>Duplicating and deleting</h3>
+<p>"Duplicate" creates a copy with all settings and fields. "Delete" removes a form. The form <code>default</code> cannot be deleted.</p>
+<p>Submissions of a deleted form are kept until the retention period expires. The submission list then shows the name of the deleted form. For these submissions the notification cannot be resent.</p>
+<p>A shortcode with the ID of a deleted form shows nothing on the page. Remove it or replace the ID.</p>
+
+<h2 id="form-settings">Form settings</h2>
+<p>Click a form name in the form list to open its settings. Each form has its own values.</p>
+
+<table>
+<thead>
+<tr><th>Setting</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td>Form name</td><td>Visible only in the admin area and in the notification. If there is more than one form, the email contains it as "Form: …".</td></tr>
+<tr><td>Notification recipient</td><td>This address receives the email for every new submission. Leave empty to use the site's administrator email.</td></tr>
+<tr><td>Notification subject</td><td>Subject of the email. Default: "New request via the website".</td></tr>
+<tr><td>Text after sending</td><td>Message shown to visitors after submitting.</td></tr>
+<tr><td>Hint below the message</td><td>Optional. A short text below the message field. Empty: no hint.</td></tr>
+<tr><td>Email and phone</td><td>Each field can be set to required individually. Default: email required, phone optional. If both are optional, visitors must fill in at least one.</td></tr>
+<tr><td>Custom fields</td><td>Additional fields, see <a href="#custom-fields">Custom fields</a>.</td></tr>
+<tr><td>File upload</td><td>See <a href="#upload">File upload</a>.</td></tr>
+</tbody>
+</table>
+
+<p>Every form always contains the fields name, email, phone and message. Name and message are required. Below the form there is a privacy notice with a link, without a checkbox.</p>
+
+<h2 id="custom-fields">Custom fields</h2>
+<p>You can add up to 20 custom fields to each form. They appear in the form between the contact fields and the message field.</p>
+
+<h3>Field types</h3>
+<table>
+<thead>
+<tr><th>Type</th><th>Display</th></tr>
+</thead>
+<tbody>
+<tr><td>Text</td><td>Single-line input</td></tr>
+<tr><td>Checkboxes</td><td>Several options, multiple selection</td></tr>
+<tr><td>Radio buttons</td><td>Several options, exactly one selection</td></tr>
+<tr><td>Dropdown</td><td>Select list with "Please choose" as the first entry</td></tr>
+</tbody>
+</table>
+
+<h3>Adding a field</h3>
+<ol>
+<li>Open the section <strong>Custom fields</strong> in the form settings and click "Add field".</li>
+<li>Choose the <strong>Type</strong> and enter a <strong>Label</strong>. The label appears above the field in the form.</li>
+<li>Choose the <strong>Width</strong> and set whether the field is <strong>Required</strong>.</li>
+<li>For checkboxes, radio buttons and dropdowns, enter the <strong>Options (one per line)</strong>, one per line.</li>
+<li>Save the form.</li>
+</ol>
+<p>The ↑ and ↓ buttons in a field's header change the order. The trash icon removes the field.</p>
+<p>Fields without a label and choice fields without options are discarded when you save.</p>
+
+<h3>Width</h3>
+<p>Each field can take the full width or a part of it:</p>
+<p>full width, 3/4, 2/3, 1/2, 1/3 or 1/4</p>
+<p>Narrower fields sit next to each other as long as the widths fit into one row. A field "Postcode" at 1/4 and a field "City" at 3/4 form one row. On narrow screens (below 600 px) all fields are stacked at full width.</p>
+
+<h3>Field name (Erweitert / advanced)</h3>
+<p>Under "Erweitert" you find the technical field name. If you leave it empty, the plugin generates it from the label. You only need it if you want to address the field in Tag Manager or in your own code. Do not change it after the form is live, otherwise old and new submissions no longer match.</p>
+
+<h3>Validation</h3>
+<p>The plugin checks required fields in the browser and again on the server. For choice fields, the server only accepts values that appear in the options.</p>
+
+<h2 id="upload">File upload</h2>
+<p>Upload is off by default. Enable it in the section <strong>Datei-Upload</strong> of the form.</p>
+<table>
+<thead>
+<tr><th>Setting</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td>Enable file upload in the form</td><td>Turns the upload on. Default: off.</td></tr>
+<tr><td>Upload label</td><td>Heading of the upload field. Default: "Files".</td></tr>
+<tr><td>Hint below the upload</td><td>Optional. Empty: no hint.</td></tr>
+<tr><td>Max. size per file (MB)</td><td>Default 10 MB, 1 to 50 MB possible. Also respect your server limits (<code>upload_max_filesize</code>, <code>post_max_size</code>).</td></tr>
+<tr><td>Max. number of files</td><td>Default 5, 1 to 10 possible.</td></tr>
+<tr><td>Allowed formats</td><td>JPG, PNG, WEBP, GIF, PDF. Default: JPG, PNG, WEBP.</td></tr>
+</tbody>
+</table>
+<p>The plugin checks files by their content, not only by extension. Images are re-encoded, which removes EXIF and GPS data. PDFs are stored unchanged. All files receive random names.</p>
+<p>Files are stored in <code>wp-content/uploads/ew-contact-form/</code> and blocked from direct access. You can view them only in the admin area and through the view link.</p>
+
+<h2 id="submissions">Handling submissions</h2>
+<p>All submissions are under <strong>EW Contact Form → Submissions</strong>.</p>
+<ul>
+<li><strong>List:</strong> Shows date received, name, contact details, selection, files and the date of automatic deletion. With more than one form, use the links above the list to filter by form.</li>
+<li><strong>Detail view:</strong> Click a submission to see all details, the custom fields, the message and the files. You can copy the view link from there.</li>
+<li><strong>Resend notification:</strong> The button "Resend notification" sends the email again. The subject gets the prefix "[Sent again]".</li>
+<li><strong>Bulk actions:</strong> Select entries in the list and mark them as read or unread, or delete them together. An active form filter is kept.</li>
+</ul>
+<p>Submissions received before version 1.5 keep their original extra and choice fields. They are still displayed.</p>
+
+<h2 id="notification">Notification and view link</h2>
+<p>For every new submission an email goes to the configured recipient. It contains the submission details and a <strong>view link</strong>.</p>
+<p>The view link opens the submission without a WordPress login. The page is optimised for smartphones, with thumbnails, an image viewer with swipe gestures, and buttons for calling and replying by email.</p>
+<ul>
+<li>The link contains a random key and is valid until the submission is deleted automatically. After that it returns a 404 page.</li>
+<li>Anyone who knows the link can see the submission and its files. Share it only with the recipient.</li>
+<li>Search engines do not index the page.</li>
+</ul>
+
+<h2 id="languages">Languages</h2>
+<p>The plugin's admin screens, the form on the website, the notification email and the view page are in English by default.</p>
+<ul>
+<li><strong>German (formal):</strong> A translation (<code>de_DE_formal</code>, "Sie" form) is included. It is used automatically for every German site language (<code>de_DE</code>, <code>de_DE_formal</code>, <code>de_AT</code>, <code>de_CH</code>).</li>
+<li><strong>Switching:</strong> Go to <strong>Settings → General → Site Language</strong>. The admin screens follow the language of each user profile, the form on the website and the emails follow the site language.</li>
+<li><strong>Other languages:</strong> Put a translation file named <code>ew-contact-form-&lt;locale&gt;.mo</code> into the plugin folder <code>languages/</code>. The template is <code>languages/ew-contact-form.pot</code>; you can translate it with a tool such as Poedit.</li>
+<li><strong>Your own texts:</strong> Subject, success message, hint and upload label from the form settings are stored as you entered them and are not translated. After you switch the language, edit them if you want them in the new language.</li>
+</ul>
+
+<h2 id="general">General settings</h2>
+<p>Under <strong>EW Contact Form → Settings</strong> you find values that apply to all forms.</p>
+<table>
+<thead>
+<tr><th>Setting</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td>Retention (days)</td><td>After this period the plugin deletes submissions and files automatically (via WP-Cron). Default: 120 days.</td></tr>
+<tr><td>Link to privacy policy</td><td>Target of the link in the privacy notice. Empty: the privacy page from the WordPress settings is used.</td></tr>
+<tr><td>Cloudflare Turnstile: Site Key and Secret Key</td><td>Optional additional spam protection, see below.</td></tr>
+</tbody>
+</table>
+<p>You can also set the retention period in <code>wp-config.php</code>. The constant takes precedence over the setting:</p>
+<pre><code>define( 'EWCF_RETENTION_DAYS', 90 );</code></pre>
+
+<h2 id="spam">Spam protection</h2>
+<p>These measures are always active:</p>
+<ul>
+<li>A hidden field (honeypot) that only bots fill in</li>
+<li>A signed time token, valid for 6 hours and for a single submission</li>
+<li>A rate limit per IP address. The IP is stored only as a hash and only for one hour</li>
+</ul>
+<h3>Cloudflare Turnstile (optional)</h3>
+<ol>
+<li>In Cloudflare, create a <strong>Turnstile</strong> widget for your domain.</li>
+<li>Enter the <strong>Site Key</strong> and the <strong>Secret Key</strong> under <strong>EW Contact Form → Settings</strong>.</li>
+</ol>
+<p>Turnstile is active only if both keys are entered. Without keys it stays off.</p>
+
+<h2 id="privacy">Privacy</h2>
+<ul>
+<li>The plugin does not store IP addresses in the database.</li>
+<li>Submissions and files are deleted automatically after the retention period.</li>
+<li>The plugin hooks into the WordPress privacy tools. Under <strong>Tools → Export Personal Data</strong> and <strong>Erase Personal Data</strong> it covers submissions for an email address. Under <strong>Settings → Privacy</strong> there is a suggested text for your privacy policy.</li>
+<li>Add the retention period you configured to your privacy policy.</li>
+</ul>
+
+<h2 id="tracking">Tracking with Tag Manager</h2>
+<p>After a successful submission the plugin pushes an event to the <code>dataLayer</code>:</p>
+<pre><code>{
+  event: 'ewcf_form_submit',
+  ewcf_form: 'default',              // form ID
+  ewcf_event_id: '&lt;uuid&gt;',
+  ewcf_file_count: 2,
+  ewcf_items: 'Jewellery, Watches',  // values of the first choice field, if present
+  ewcf_items_field: 'your_request',  // its technical field name
+  user_data: {                       // only if valid, hashed only (SHA-256)
+    sha256_email_address: '…',
+    sha256_phone_number: '…'
+  }
+}</code></pre>
+<ul>
+<li><code>ewcf_form</code> contains the form ID. Use it to tell forms apart in Tag Manager.</li>
+<li>Email and phone number reach the <code>dataLayer</code> only as SHA-256 hashes, never in plain text. The phone number is first normalised to E.164 (<code>0664…</code> and <code>0043…</code> become <code>+43…</code>). Numbers without a country code and without a leading 0 or 00 are discarded.</li>
+<li>The plugin always fires the event. You control consent in Tag Manager, for example with Consent Mode.</li>
+</ul>
+<p>As the trigger in Tag Manager, use a custom event named <code>ewcf_form_submit</code>.</p>
+
+<h2 id="styling">Styling</h2>
+<p>The form uses its own CSS classes with the prefix <code>ewcf</code>. Each form has an ID on its outer container, made of <code>ewcf-</code> and the form ID:</p>
+<pre><code>#ewcf-default { … }
+#ewcf-callback { … }</code></pre>
+<p>Use it to style individual forms separately. If the same form appears more than once on a page, only the first one carries the ID.</p>
+<p>To target all forms at once, use the class <code>.ewcf</code>. Depending on the colour scheme there is also <code>.ewcf--dark</code> or <code>.ewcf--light</code>.</p>
+
+<h2 id="server">Server notes</h2>
+<h3>Apache and LiteSpeed</h3>
+<p>The plugin creates a <code>.htaccess</code> file in the upload folder that blocks direct access. You do not need to do anything.</p>
+<h3>Nginx</h3>
+<p>Nginx ignores <code>.htaccess</code>. Add this block to the server configuration. Without it, uploaded files can be fetched directly by anyone who knows their address:</p>
+<pre><code>location ^~ /wp-content/uploads/ew-contact-form/ { deny all; return 404; }</code></pre>
+<h3>WP-Cron</h3>
+<p>Automatic deletion runs through WP-Cron. If your site gets few visitors, a real server cron job triggers WP-Cron more reliably.</p>
+
+<h2 id="updates">Updates</h2>
+<p>The plugin reports new versions in the WordPress admin area, like plugins from the plugin directory. A notice appears under <strong>Dashboard → Updates</strong> or in the plugin list, and you update with one click.</p>
+<p>The update information comes from <code>repository.ewerkstatt.com</code>. WordPress caches it for up to twelve hours. <strong>Dashboard → Updates → Check again</strong> forces an immediate check.</p>
+<p>When updating to version 1.5 or later, the plugin converts the former extra field and choice field into custom fields automatically. Submissions and settings are kept.</p>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+
+<h3>The notification does not arrive</h3>
+<ul>
+<li>Check the spam folder and the recipient in the form settings.</li>
+<li>The submission is stored anyway. You find it under <strong>EW Contact Form → Submissions</strong> and can resend the notification there.</li>
+<li>Mail is sent through <code>wp_mail()</code>. If your server does not deliver mail reliably, set up an SMTP plugin.</li>
+</ul>
+
+<h3>"Sitzung abgelaufen" (session expired) when submitting</h3>
+<p>The time token is valid for 6 hours after the page loads and for a single submission. If a page stays open longer, reload it and submit the form again. The same happens if a caching plugin serves a page for more than 6 hours. Shorten the page's cache lifetime or exclude it from the page cache.</p>
+
+<h3>Upload does not work</h3>
+<ul>
+<li>Check that upload is enabled in the form and at least one format is allowed.</li>
+<li>Check the file size against the limit in the form and against the server's <code>upload_max_filesize</code> and <code>post_max_size</code>.</li>
+<li>Check that the PHP extension <code>fileinfo</code> and GD or Imagick are active.</li>
+</ul>
+
+<h3>A field does not appear in the form</h3>
+<p>The plugin does not save fields without a label or choice fields without options. Enter both and save again.</p>
+
+<h3>The form shows nothing</h3>
+<p>Check the form ID in the shortcode. An ID that does not exist, or no longer exists, shows no form. The correct shortcodes are listed under <strong>EW Contact Form → Forms</strong>.</p>

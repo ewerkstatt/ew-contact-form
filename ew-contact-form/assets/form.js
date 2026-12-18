@@ -1,10 +1,10 @@
-/* EW Contact Form – Vanilla JS, keine Abhängigkeiten. */
+/* EW Contact Form – vanilla JS, no dependencies. UI texts come from cfg.i18n (see EWCF_Form::js_strings). */
 (function () {
 	'use strict';
 
-	/* ---- Tracking: dataLayer-Event inkl. gehashter Nutzerdaten für erweiterte Conversions ---- */
+	/* ---- Tracking: dataLayer event incl. hashed user data for enhanced conversions ---- */
 
-	// E-Mail: trimmen, Kleinschreibung; bei Gmail Punkte im lokalen Teil entfernen (Vorgabe Google).
+	// Email: trim, lowercase; for Gmail remove dots in the local part (Google's requirement).
 	function normEmail(v) {
 		v = String(v || '').trim().toLowerCase();
 		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { return ''; }
@@ -15,11 +15,11 @@
 		return parts.join('@');
 	}
 
-	// Telefon: nach E.164 bringen. Nummern ohne Landesvorwahl und ohne führende 0/00 werden verworfen.
+	// Phone: normalise to E.164. Numbers without a country code and without a leading 0/00 are discarded.
 	function normPhone(v) {
 		var s = String(v || '').trim().replace(/[\s().\/-]/g, '');
 		if (s.indexOf('00') === 0) { s = '+' + s.slice(2); }
-		else if (s.charAt(0) === '0') { s = '+43' + s.slice(1); } // Österreich als Standard
+		else if (s.charAt(0) === '0') { s = '+43' + s.slice(1); } // Austria as default
 		return /^\+[1-9]\d{9,13}$/.test(s) ? s : '';
 	}
 
@@ -37,7 +37,7 @@
 		return Date.now().toString(36) + Math.random().toString(36).slice(2);
 	}
 
-	// Nur gehashte Werte gelangen in den dataLayer, nie Klartext.
+	// Only hashed values reach the dataLayer, never plain text.
 	function trackSubmit(cfg, info) {
 		var email = normEmail(info.email);
 		var phone = normPhone(info.phone);
@@ -48,7 +48,7 @@
 				ewcf_event_id: uid(),
 				ewcf_file_count: info.files.length
 			};
-			// Erstes Auswahlfeld (Checkbox, Radio, Dropdown) bleibt als ewcf_items im dataLayer.
+			// The first choice field (checkbox, radio, dropdown) stays available as ewcf_items in the dataLayer.
 			var choice = null;
 			(cfg.fields || []).forEach(function (fd) { if (!choice && fd.type !== 'text') { choice = fd; } });
 			if (choice) {
@@ -66,9 +66,15 @@
 
 	function isImage(f) { return /^image\//.test(f.type); }
 
-	function ext(f) {
+	function ext(f, fallback) {
 		var m = /\.([a-z0-9]+)$/i.exec(f.name || '');
-		return m ? m[1].toUpperCase() : 'DATEI';
+		return m ? m[1].toUpperCase() : fallback;
+	}
+
+	// sprintf-like helper for %s, %d, %1$s, %2$d.
+	function fmt(s) {
+		var a = Array.prototype.slice.call(arguments, 1), n = 0;
+		return String(s).replace(/%(?:(\d+)\$)?[sd]/g, function (m, i) { return a[i ? i - 1 : n++]; });
 	}
 
 	function init(root) {
@@ -87,6 +93,8 @@
 		var summary = root.querySelector('[data-ewcf-summary]');
 		var thumbs = root.querySelector('[data-ewcf-thumbs]');
 		var upload = cfg.upload && cfg.upload.enabled && input && drop && list;
+		var i18n = cfg.i18n || {};
+		function t(key) { return i18n[key] || key; }
 		var files = [];
 		var token = '';
 
@@ -103,7 +111,7 @@
 		}
 		fetchToken();
 
-		/* ---- Optionale Radio-Buttons lassen sich per Klick wieder abwählen ---- */
+		/* ---- Optional radio buttons can be deselected by clicking them again ---- */
 		Array.prototype.forEach.call(root.querySelectorAll('input[type=radio][data-ewcf-deselect]'), function (r) {
 			var was = false;
 			['mousedown', 'touchstart'].forEach(function (ev) {
@@ -123,11 +131,11 @@
 			var msgs = [];
 			Array.prototype.forEach.call(incoming, function (f) {
 				if (cfg.upload.types.indexOf(f.type) === -1) {
-					msgs.push('„' + f.name + '“: erlaubt sind nur ' + cfg.upload.formats + '.');
+					msgs.push(fmt(t('badType'), f.name, cfg.upload.formats));
 				} else if (f.size > cfg.upload.maxBytes) {
-					msgs.push('„' + f.name + '“ ist größer als ' + mb() + ' MB.');
+					msgs.push(fmt(t('tooLarge'), f.name, mb()));
 				} else if (files.length >= cfg.upload.maxFiles) {
-					msgs.push('Höchstens ' + cfg.upload.maxFiles + ' Dateien möglich.');
+					msgs.push(fmt(t('tooMany'), cfg.upload.maxFiles));
 				} else {
 					files.push(f);
 				}
@@ -152,7 +160,7 @@
 				} else {
 					var badge = document.createElement('b');
 					badge.className = 'ewcf__badge';
-					badge.textContent = ext(f);
+					badge.textContent = ext(f, t('fileBadge'));
 					li.appendChild(badge);
 				}
 				var name = document.createElement('span');
@@ -160,7 +168,7 @@
 				var rm = document.createElement('button');
 				rm.type = 'button';
 				rm.textContent = '×';
-				rm.setAttribute('aria-label', 'Datei entfernen: ' + f.name);
+				rm.setAttribute('aria-label', fmt(t('removeFile'), f.name));
 				rm.addEventListener('click', function () {
 					files.splice(i, 1);
 					renderPreviews();
@@ -184,19 +192,19 @@
 			});
 		}
 
-		// Danke-Meldung mit Zusammenfassung; Formular wird geleert und ausgeblendet.
-		// Alle Werte werden per textContent eingefügt, nie als HTML.
+		// Thank-you message with summary; the form is cleared and hidden.
+		// All values are inserted via textContent, never as HTML.
 		function showDone(message, info) {
 			doneText.textContent = message || '';
 			summary.textContent = '';
 			thumbs.textContent = '';
 			var rows = [
-				['Name', info.name],
-				['E-Mail', info.email],
-				['Telefon', info.phone]
+				[t('name'), info.name],
+				[t('email'), info.email],
+				[t('phone'), info.phone]
 			];
 			(cfg.fields || []).forEach(function (fd) { rows.push([fd.label, info.fieldValues[fd.key]]); });
-			rows.push(['Nachricht', info.message]);
+			rows.push([t('message'), info.message]);
 			rows.forEach(function (row) {
 				if (!row[1]) { return; }
 				var dt = document.createElement('dt');
@@ -211,7 +219,7 @@
 				if (isImage(f)) {
 					var img = document.createElement('img');
 					img.src = URL.createObjectURL(f);
-					img.alt = 'Gesendete Datei ' + (i + 1);
+					img.alt = fmt(t('sentFile'), i + 1);
 					li.appendChild(img);
 				} else {
 					var badge = document.createElement('span');
@@ -231,7 +239,7 @@
 			done.focus();
 		}
 
-		// Werte der eigenen Felder je Feldname (Mehrfachauswahl mit Komma verbunden).
+		// Values of the custom fields per field name (multiple selections joined by commas).
 		function readFields() {
 			var out = {};
 			(cfg.fields || []).forEach(function (fd) {
@@ -261,15 +269,15 @@
 				return;
 			}
 			var fieldValues = readFields();
-			// Checkboxen kennen kein natives "required".
+			// Checkbox groups have no native "required".
 			var missing = (cfg.fields || []).filter(function (fd) { return fd.type === 'checkbox' && fd.required && !fieldValues[fd.key]; })[0];
 			if (missing) {
-				say('Bitte wählen Sie bei „' + missing.label + '“ mindestens eine Möglichkeit aus.', true);
+				say(fmt(t('pickOne'), missing.label), true);
 				return;
 			}
 			say('');
 			setBusy(true);
-			// Werte vor dem Ausblenden des Formulars sichern.
+			// Keep the values before the form is hidden.
 			var tracking = {
 				name: form.elements.name.value.trim(),
 				message: form.elements.message.value.trim(),
@@ -295,13 +303,13 @@
 					showDone(res.d.message, tracking);
 					trackSubmit(cfg, tracking);
 				} else {
-					say((res.d && res.d.message) || 'Das Absenden ist fehlgeschlagen. Bitte versuchen Sie es erneut.', true);
-					token = ''; // Token ist einmalig, neuen holen.
+					say((res.d && res.d.message) || t('failed'), true);
+					token = ''; // The token is single-use, fetch a new one.
 					fetchToken();
 					if (window.turnstile) { try { window.turnstile.reset(); } catch (err) {} }
 				}
 			}).catch(function () {
-				say('Keine Verbindung. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.', true);
+				say(t('offline'), true);
 				token = '';
 				fetchToken();
 			}).then(function () { setBusy(false); });

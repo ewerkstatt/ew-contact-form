@@ -1,0 +1,1042 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: EW Contact Form 1.7.0\n"
+"Report-Msgid-Bugs-To: https://www.ewerkstatt.com\n"
+"PO-Revision-Date: 2026-12-18 10:00+0100\n"
+"Last-Translator: E-Werkstatt e.U.\n"
+"Language-Team: E-Werkstatt e.U.\n"
+"Language: de_DE_formal\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: ew-contact-form\n"
+
+#. Plugin description
+#: ew-contact-form.php:4
+msgid ""
+"Contact form with multiple forms, custom fields and optional file upload. "
+"Stores submissions in the admin area and deletes them automatically after a "
+"configurable period. Shortcode: [ew_contact_form]"
+msgstr ""
+"Kontaktformular mit mehreren Formularen, eigenen Feldern und optionalem "
+"Datei-Upload. Speichert Anfragen im Backend und löscht sie nach einer "
+"einstellbaren Frist automatisch. Shortcode: [ew_contact_form]"
+
+#. %s: name of the form that is duplicated
+#: includes/class-ewcf-admin-forms.php:143
+msgid "%s (copy)"
+msgstr "%s (Kopie)"
+
+#: includes/class-ewcf-admin-forms.php:168
+#: includes/class-ewcf-admin-forms.php:345
+msgid "New field"
+msgstr "Neues Feld"
+
+#: includes/class-ewcf-admin-forms.php:171
+#: includes/class-ewcf-admin-forms.php:171
+msgid "Move up"
+msgstr "Nach oben"
+
+#: includes/class-ewcf-admin-forms.php:172
+#: includes/class-ewcf-admin-forms.php:172
+msgid "Move down"
+msgstr "Nach unten"
+
+#: includes/class-ewcf-admin-forms.php:173
+#: includes/class-ewcf-admin-forms.php:173
+msgid "Remove field"
+msgstr "Feld entfernen"
+
+#: includes/class-ewcf-admin-forms.php:178
+msgid "Type"
+msgstr "Typ"
+
+#: includes/class-ewcf-admin-forms.php:186
+#: includes/class-ewcf-admin-forms.php:368
+msgid "Label"
+msgstr "Bezeichnung"
+
+#: includes/class-ewcf-admin-forms.php:187
+msgid "e.g. Postcode"
+msgstr "z. B. Postleitzahl"
+
+#: includes/class-ewcf-admin-forms.php:190
+msgid "Width"
+msgstr "Breite"
+
+#: includes/class-ewcf-admin-forms.php:198
+msgid "Required"
+msgstr "Pflicht"
+
+#: includes/class-ewcf-admin-forms.php:202
+msgid "Options (one per line)"
+msgstr "Möglichkeiten (eine pro Zeile)"
+
+#: includes/class-ewcf-admin-forms.php:206
+msgid "Advanced"
+msgstr "Erweitert"
+
+#: includes/class-ewcf-admin-forms.php:207
+msgid "Field name (technical, empty = automatic)"
+msgstr "Feldname (technisch, leer = automatisch)"
+
+#: includes/class-ewcf-admin-forms.php:208
+msgid "automatic"
+msgstr "automatisch"
+
+#. %s: name of the form
+#: includes/class-ewcf-admin-forms.php:229
+msgid "Form “%s”"
+msgstr "Formular „%s“"
+
+#: includes/class-ewcf-admin-forms.php:230
+msgid "All forms"
+msgstr "Alle Formulare"
+
+#: includes/class-ewcf-admin-forms.php:233
+msgid "Form created. Please review the settings and save."
+msgstr "Formular angelegt. Bitte Einstellungen prüfen und speichern."
+
+#. 1: shortcode of the form, 2: the theme attribute
+#: includes/class-ewcf-admin-forms.php:240
+msgid ""
+"<strong>Shortcode:</strong> %1$s (dark background); for light backgrounds "
+"add %2$s"
+msgstr ""
+"<strong>Shortcode:</strong> %1$s (dunkler Hintergrund), für helle "
+"Hintergründe zusätzlich %2$s"
+
+#: includes/class-ewcf-admin-forms.php:256
+msgid "Form name"
+msgstr "Name des Formulars"
+
+#: includes/class-ewcf-admin-forms.php:258
+msgid "Only visible in the admin area and in the notification."
+msgstr "Nur im Backend und in der Benachrichtigung sichtbar."
+
+#: includes/class-ewcf-admin-forms.php:262 includes/class-ewcf-admin.php:143
+#: includes/class-ewcf-admin.php:215
+msgid "Form"
+msgstr "Formular"
+
+#: includes/class-ewcf-admin-forms.php:265
+msgid "Notification recipient"
+msgstr "Empfänger der Benachrichtigung"
+
+#: includes/class-ewcf-admin-forms.php:267
+msgid "Empty = administrator email of the website."
+msgstr "Leer = Administrator-E-Mail der Website."
+
+#: includes/class-ewcf-admin-forms.php:270
+msgid "Notification subject"
+msgstr "Betreff der Benachrichtigung"
+
+#: includes/class-ewcf-admin-forms.php:274
+msgid "Text after sending"
+msgstr "Text nach dem Absenden"
+
+#: includes/class-ewcf-admin-forms.php:278
+msgid "Hint below the message"
+msgstr "Hinweis unter der Nachricht"
+
+#: includes/class-ewcf-admin-forms.php:280
+msgid "Optional. Empty = no hint."
+msgstr "Optional. Leer = kein Hinweis."
+
+#: includes/class-ewcf-admin-forms.php:284
+msgid "Email and phone"
+msgstr "E-Mail und Telefon"
+
+#: includes/class-ewcf-admin-forms.php:287
+msgid "Required fields"
+msgstr "Pflichtfelder"
+
+#: includes/class-ewcf-admin-forms.php:289
+msgid "Email address is required"
+msgstr "E-Mail-Adresse ist Pflicht"
+
+#: includes/class-ewcf-admin-forms.php:290
+msgid "Phone number is required"
+msgstr "Telefonnummer ist Pflicht"
+
+#: includes/class-ewcf-admin-forms.php:291
+msgid "If both fields are optional, at least one of them must be filled in."
+msgstr "Sind beide Felder optional, muss mindestens eines ausgefüllt werden."
+
+#: includes/class-ewcf-admin-forms.php:296
+msgid "Custom fields"
+msgstr "Eigene Felder"
+
+#: includes/class-ewcf-admin-forms.php:298
+msgid ""
+"They appear in this order above “Your message”. For checkboxes, radio "
+"buttons and dropdowns, enter one option per line. Fields without a label and"
+" choice fields without options are not saved. The width applies from a "
+"screen width of 600 px; below that all fields are stacked."
+msgstr ""
+"Erscheinen in dieser Reihenfolge über „Ihre Nachricht“. Bei Checkboxen, "
+"Radio-Buttons und Dropdown steht eine Möglichkeit pro Zeile. Felder ohne "
+"Bezeichnung und Auswahlfelder ohne Möglichkeiten werden nicht gespeichert. "
+"Die Breite gilt ab 600 px Bildschirmbreite, darunter stehen alle Felder "
+"untereinander."
+
+#: includes/class-ewcf-admin-forms.php:30 includes/class-ewcf-admin.php:50
+#: includes/class-ewcf-admin.php:284 includes/class-ewcf-admin.php:296
+#: includes/class-ewcf-admin.php:337 includes/class-ewcf-admin.php:363
+#: includes/class-ewcf-admin.php:417
+msgid "You do not have permission to do this."
+msgstr "Keine Berechtigung."
+
+#: includes/class-ewcf-admin-forms.php:325
+msgid "Add field"
+msgstr "Feld hinzufügen"
+
+#: includes/class-ewcf-admin-forms.php:361
+msgid "File upload"
+msgstr "Datei-Upload"
+
+#: includes/class-ewcf-admin-forms.php:365
+msgid "Enable file upload in the form"
+msgstr "Datei-Upload im Formular aktivieren"
+
+#: includes/class-ewcf-admin-forms.php:372
+msgid "Max. size per file (MB)"
+msgstr "Max. Größe pro Datei (MB)"
+
+#. %s: size limit of the server, e.g. "8 MB"
+#: includes/class-ewcf-admin-forms.php:378
+msgid ""
+"The server limits uploads to %s per file. Higher values have no effect."
+msgstr ""
+"Der Server begrenzt Uploads auf %s pro Datei. Höhere Werte greifen nicht."
+
+#: includes/class-ewcf-admin-forms.php:381
+msgid "The server limit could not be determined."
+msgstr "Das Server-Limit konnte nicht ermittelt werden."
+
+#: includes/class-ewcf-admin-forms.php:386
+msgid "Max. number of files"
+msgstr "Max. Anzahl Dateien"
+
+#: includes/class-ewcf-admin-forms.php:390
+msgid "Allowed formats"
+msgstr "Erlaubte Formate"
+
+#: includes/class-ewcf-admin-forms.php:395
+msgid ""
+"Images are re-encoded, which removes location data (EXIF). PDFs are stored "
+"unchanged."
+msgstr ""
+"Bilder werden neu kodiert, dabei werden Standortdaten (EXIF) entfernt. PDFs "
+"werden unverändert gespeichert."
+
+#: includes/class-ewcf-admin-forms.php:399
+msgid "Hint below the upload"
+msgstr "Hinweis unter dem Upload"
+
+#: includes/class-ewcf-admin-forms.php:401
+msgid "Empty = automatic (formats, size, number)."
+msgstr "Leer = automatisch (Formate, Größe, Anzahl)."
+
+#. %s: link to the forms page
+#: includes/class-ewcf-admin-forms.php:53 includes/class-ewcf-admin.php:35
+#: includes/class-ewcf-admin.php:35 includes/class-ewcf-admin.php:429
+msgid "Forms"
+msgstr "Formulare"
+
+#: includes/class-ewcf-admin-forms.php:55
+msgid "Form deleted."
+msgstr "Formular gelöscht."
+
+#. %d: position of the file in the list
+#: includes/class-ewcf-admin-forms.php:58 includes/class-ewcf-admin.php:143
+#: includes/class-ewcf-admin.php:216 includes/class-ewcf-form.php:38
+#: includes/class-ewcf-privacy.php:48
+msgid "Name"
+msgstr "Name"
+
+#: includes/class-ewcf-admin-forms.php:58
+msgid "Recipient"
+msgstr "Empfänger"
+
+#: includes/class-ewcf-admin-forms.php:58
+#: includes/class-ewcf-admin-forms.php:364
+msgid "Upload"
+msgstr "Upload"
+
+#: includes/class-ewcf-admin-forms.php:58 includes/class-ewcf-admin.php:34
+#: includes/class-ewcf-admin.php:34 includes/class-ewcf-admin.php:80
+msgid "Submissions"
+msgstr "Anfragen"
+
+#: includes/class-ewcf-admin-forms.php:58
+msgid "Actions"
+msgstr "Aktionen"
+
+#: includes/class-ewcf-admin-forms.php:66
+#: includes/class-ewcf-admin-forms.php:199
+msgid "Yes"
+msgstr "Ja"
+
+#: includes/class-ewcf-admin-forms.php:66
+msgid "No"
+msgstr "Nein"
+
+#: includes/class-ewcf-admin-forms.php:69
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: includes/class-ewcf-admin-forms.php:74
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+#: includes/class-ewcf-admin-forms.php:77
+msgid ""
+"Delete this form? The shortcode will then show nothing. Stored submissions "
+"are kept until they are deleted automatically."
+msgstr ""
+"Formular löschen? Der Shortcode zeigt dann nichts mehr an. Gespeicherte "
+"Anfragen bleiben bis zur automatischen Löschung erhalten."
+
+#: includes/class-ewcf-admin-forms.php:81 includes/class-ewcf-admin.php:135
+msgid "Delete"
+msgstr "Löschen"
+
+#: includes/class-ewcf-admin-forms.php:90
+msgid "New form"
+msgstr "Neues Formular"
+
+#: includes/class-ewcf-admin-forms.php:94
+msgid "Name of the new form"
+msgstr "Name des neuen Formulars"
+
+#: includes/class-ewcf-admin-forms.php:95
+msgid "Name, e.g. Callback request"
+msgstr "Name, z. B. Rückrufbitte"
+
+#: includes/class-ewcf-admin-forms.php:96
+msgid "Create"
+msgstr "Anlegen"
+
+#: includes/class-ewcf-admin-forms.php:97
+msgid ""
+"The ID for the shortcode is generated from the name. It stays the same if "
+"you rename the form later."
+msgstr ""
+"Aus dem Namen entsteht die ID für den Shortcode. Sie bleibt auch bei einer "
+"späteren Umbenennung gleich."
+
+#. %d: number of days
+#: includes/class-ewcf-admin.php:109
+msgid ""
+"Submissions are deleted automatically, together with their files, %d day "
+"after they are received."
+msgid_plural ""
+"Submissions are deleted automatically, together with their files, %d days "
+"after they are received."
+msgstr[0] ""
+"Anfragen werden %d Tag nach Eingang automatisch samt Dateien gelöscht."
+msgstr[1] ""
+"Anfragen werden %d Tage nach Eingang automatisch samt Dateien gelöscht."
+
+#: includes/class-ewcf-admin.php:117
+msgid "All"
+msgstr "Alle"
+
+#: includes/class-ewcf-admin.php:119
+msgid "(deleted)"
+msgstr "(gelöscht)"
+
+#: includes/class-ewcf-admin.php:123
+msgid "Please select entries first."
+msgstr "Bitte zuerst Einträge auswählen."
+
+#: includes/class-ewcf-admin.php:123
+msgid "Permanently delete the selected submissions and their files?"
+msgstr "Ausgewählte Anfragen samt Dateien endgültig löschen?"
+
+#: includes/class-ewcf-admin.php:130 includes/class-ewcf-admin.php:132
+msgid "Bulk actions"
+msgstr "Mehrfachbearbeitung"
+
+#: includes/class-ewcf-admin.php:133
+msgid "Mark as unread"
+msgstr "Als ungelesen markieren"
+
+#: includes/class-ewcf-admin.php:134
+msgid "Mark as read"
+msgstr "Als gelesen markieren"
+
+#: includes/class-ewcf-admin.php:137
+msgid "Apply"
+msgstr "Übernehmen"
+
+#: includes/class-ewcf-admin.php:142
+msgid "Select all"
+msgstr "Alle auswählen"
+
+#: includes/class-ewcf-admin.php:143 includes/class-ewcf-admin.php:212
+msgid "Received"
+msgstr "Eingang"
+
+#. %d: position of the file in the list
+#: includes/class-ewcf-admin.php:143 includes/class-ewcf-admin.php:217
+#: includes/class-ewcf-form.php:39 includes/class-ewcf-privacy.php:49
+#: includes/class-ewcf-view.php:206
+msgid "Email"
+msgstr "E-Mail"
+
+#: includes/class-ewcf-admin.php:143
+msgid "Selection"
+msgstr "Auswahl"
+
+#: includes/class-ewcf-admin.php:143 includes/class-ewcf-admin.php:224
+#: includes/class-ewcf-settings.php:60
+msgid "Files"
+msgstr "Dateien"
+
+#: includes/class-ewcf-admin.php:143 includes/class-ewcf-admin.php:213
+msgid "Deleted on"
+msgstr "Löschung am"
+
+#: includes/class-ewcf-admin.php:147
+msgid "No submissions yet."
+msgstr "Noch keine Anfragen."
+
+#. %s: name of the sender
+#: includes/class-ewcf-admin.php:155
+msgid "Select submission from %s"
+msgstr "Anfrage von %s auswählen"
+
+#: includes/class-ewcf-admin.php:193
+msgid "Submission"
+msgstr "Anfrage"
+
+#: includes/class-ewcf-admin.php:193
+msgid "This submission does not exist (any more)."
+msgstr "Die Anfrage existiert nicht (mehr)."
+
+#: includes/class-ewcf-admin.php:193 includes/class-ewcf-admin.php:203
+msgid "Back to list"
+msgstr "Zurück zur Liste"
+
+#. %s: name of the sender
+#: includes/class-ewcf-admin.php:202 includes/class-ewcf-view.php:157
+msgid "Submission from %s"
+msgstr "Anfrage von %s"
+
+#: includes/class-ewcf-admin.php:206
+msgid "Notification sent again."
+msgstr "Benachrichtigung wurde erneut gesendet."
+
+#: includes/class-ewcf-admin.php:208
+msgid ""
+"The email could not be sent. Please check the mail settings of the website."
+msgstr ""
+"Die E-Mail konnte nicht gesendet werden. Bitte die Mail-Einstellungen der "
+"Website prüfen."
+
+#: includes/class-ewcf-admin.php:214
+msgid "View link"
+msgstr "Ansichtslink"
+
+#: includes/class-ewcf-admin.php:214
+msgid ""
+"Accessible without login, valid until automatic deletion. Same link as in "
+"the notification email."
+msgstr ""
+"Ohne Login abrufbar, gültig bis zur automatischen Löschung. Wie in der "
+"Benachrichtigungs-Mail."
+
+#. %d: position of the file in the list
+#: includes/class-ewcf-admin.php:218 includes/class-ewcf-form.php:40
+#: includes/class-ewcf-privacy.php:50 includes/class-ewcf-view.php:209
+msgid "Phone"
+msgstr "Telefon"
+
+#. %d: position of the file in the list
+#: includes/class-ewcf-admin.php:222 includes/class-ewcf-form.php:41
+#: includes/class-ewcf-privacy.php:55 includes/class-ewcf-view.php:216
+msgid "Message"
+msgstr "Nachricht"
+
+#. %d: position of the file
+#: includes/class-ewcf-admin.php:229 includes/class-ewcf-view.php:227
+msgid "Open PDF %d"
+msgstr "PDF %d öffnen"
+
+#: includes/class-ewcf-admin.php:245
+msgid "Resend notification"
+msgstr "Benachrichtigung erneut senden"
+
+#: includes/class-ewcf-admin.php:248
+msgid ""
+"The form of this submission has been deleted, so the notification cannot be "
+"resent."
+msgstr ""
+"Das Formular dieser Anfrage wurde gelöscht, die Benachrichtigung kann nicht "
+"erneut gesendet werden."
+
+#: includes/class-ewcf-admin.php:250
+msgid "Permanently delete this submission and its files?"
+msgstr "Diese Anfrage samt Dateien endgültig löschen?"
+
+#: includes/class-ewcf-admin.php:254
+msgid "Delete now"
+msgstr "Jetzt löschen"
+
+#: includes/class-ewcf-admin.php:36 includes/class-ewcf-admin.php:36
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: includes/class-ewcf-admin.php:371 includes/class-ewcf-admin.php:375
+#: includes/class-ewcf-admin.php:379
+msgid "Not found."
+msgstr "Nicht gefunden."
+
+#: includes/class-ewcf-admin.php:421
+msgid "General settings"
+msgstr "Allgemeine Einstellungen"
+
+#. %s: link to the forms page
+#: includes/class-ewcf-admin.php:428
+msgid ""
+"Applies to all forms. Recipient, subject, fields and upload are set per form"
+" under %s."
+msgstr ""
+"Gelten für alle Formulare. Empfänger, Betreff, Felder und Upload stellen Sie"
+" je Formular unter %s ein."
+
+#: includes/class-ewcf-admin.php:440
+msgid "Retention (days)"
+msgstr "Aufbewahrung (Tage)"
+
+#: includes/class-ewcf-admin.php:442
+msgid "Submissions and files are deleted automatically after this period."
+msgstr "Anfragen und Dateien werden danach automatisch gelöscht."
+
+#: includes/class-ewcf-admin.php:442
+msgid "The value is defined in wp-config.php."
+msgstr "Der Wert ist in der wp-config.php festgelegt."
+
+#: includes/class-ewcf-admin.php:445
+msgid "Link to privacy policy"
+msgstr "Link zur Datenschutzerklärung"
+
+#: includes/class-ewcf-admin.php:447
+msgid "Empty = privacy page from the WordPress settings."
+msgstr "Leer = Datenschutzseite aus den WordPress-Einstellungen."
+
+#: includes/class-ewcf-admin.php:456
+msgid ""
+"Optional. Turnstile is only active if both keys are entered. Spam protection"
+" via honeypot, time token and rate limit is always on."
+msgstr ""
+"Optional. Nur wenn beide Schlüssel eingetragen sind, wird Turnstile aktiv. "
+"Der Spam-Schutz per Honeypot, Zeit-Token und Begrenzung läuft immer."
+
+#. %d: number of submissions
+#: includes/class-ewcf-admin.php:83
+msgid "%d submission deleted."
+msgid_plural "%d submissions deleted."
+msgstr[0] "%d Anfrage gelöscht."
+msgstr[1] "%d Anfragen gelöscht."
+
+#. %d: number of submissions
+#: includes/class-ewcf-admin.php:95
+msgid "%d submission marked as read."
+msgid_plural "%d submissions marked as read."
+msgstr[0] "%d Anfrage als gelesen markiert."
+msgstr[1] "%d Anfragen als gelesen markiert."
+
+#. %d: number of submissions
+#: includes/class-ewcf-admin.php:98
+msgid "%d submission marked as unread."
+msgid_plural "%d submissions marked as unread."
+msgstr[0] "%d Anfrage als ungelesen markiert."
+msgstr[1] "%d Anfragen als ungelesen markiert."
+
+#: includes/class-ewcf-form.php:132
+msgid "(optional)"
+msgstr "(optional)"
+
+#. 1: allowed formats such as "JPG, PNG", 2: maximum size per file in MB, 3:
+#. maximum number of files
+#: includes/class-ewcf-form.php:137
+msgid "%1$s, up to %2$d MB per file, one file at most."
+msgid_plural "%1$s, up to %2$d MB per file, %3$d files at most."
+msgstr[0] "%1$s, bis %2$d MB je Datei, höchstens eine Datei."
+msgstr[1] "%1$s, bis %2$d MB je Datei, höchstens %3$d Dateien."
+
+#: includes/class-ewcf-form.php:150
+msgid "Your name"
+msgstr "Ihr Name"
+
+#: includes/class-ewcf-form.php:156
+msgid "Your email address"
+msgstr "Ihre E-Mail-Adresse"
+
+#: includes/class-ewcf-form.php:160
+msgid "Your phone number"
+msgstr "Ihre Telefonnummer"
+
+#: includes/class-ewcf-form.php:183
+msgid "Please choose"
+msgstr "Bitte wählen"
+
+#: includes/class-ewcf-form.php:207
+msgid "Your message"
+msgstr "Ihre Nachricht"
+
+#: includes/class-ewcf-form.php:220
+msgid "Drag files here or <u>browse</u>"
+msgstr "Dateien hierher ziehen oder <u>auswählen</u>"
+
+#: includes/class-ewcf-form.php:229
+msgid "Please leave empty"
+msgstr "Bitte leer lassen"
+
+#: includes/class-ewcf-form.php:239
+msgid "Send request"
+msgstr "Anfrage senden"
+
+#. %d: number of days
+#: includes/class-ewcf-form.php:247
+msgid ""
+"We use your details and files only to process your request and delete them "
+"after %d day."
+msgid_plural ""
+"We use your details and files only to process your request and delete them "
+"after %d days."
+msgstr[0] ""
+"Wir verwenden Ihre Angaben und Dateien nur zur Bearbeitung Ihrer Anfrage und"
+" löschen sie nach %d Tag."
+msgstr[1] ""
+"Wir verwenden Ihre Angaben und Dateien nur zur Bearbeitung Ihrer Anfrage und"
+" löschen sie nach %d Tagen."
+
+#. %d: number of days
+#: includes/class-ewcf-form.php:250
+msgid ""
+"We use your details only to process your request and delete them after %d "
+"day."
+msgid_plural ""
+"We use your details only to process your request and delete them after %d "
+"days."
+msgstr[0] ""
+"Wir verwenden Ihre Angaben nur zur Bearbeitung Ihrer Anfrage und löschen sie"
+" nach %d Tag."
+msgstr[1] ""
+"Wir verwenden Ihre Angaben nur zur Bearbeitung Ihrer Anfrage und löschen sie"
+" nach %d Tagen."
+
+#. %s: URL of the privacy policy
+#: includes/class-ewcf-form.php:258
+msgid "More in our <a href=\"%s\">privacy policy</a>."
+msgstr "Mehr dazu in der <a href=\"%s\">Datenschutzerklärung</a>."
+
+#: includes/class-ewcf-form.php:27
+msgid "FILE"
+msgstr "DATEI"
+
+#: includes/class-ewcf-form.php:271
+msgid "Summary of your details"
+msgstr "Ihre Angaben im Überblick"
+
+#: includes/class-ewcf-form.php:276
+msgid ""
+"Please enable JavaScript to submit the form, or write to us directly by "
+"email."
+msgstr ""
+"Bitte aktivieren Sie JavaScript, um das Formular abzusenden, oder schreiben "
+"Sie uns direkt per E-Mail."
+
+#. 1: file name, 2: allowed formats such as "JPG, PNG"
+#: includes/class-ewcf-form.php:29
+msgid "“%1$s”: only %2$s are allowed."
+msgstr "„%1$s“: erlaubt sind nur %2$s."
+
+#. 1: file name, 2: maximum size in MB
+#: includes/class-ewcf-form.php:31
+msgid "“%1$s” is larger than %2$d MB."
+msgstr "„%1$s“ ist größer als %2$d MB."
+
+#. %d: maximum number of files
+#: includes/class-ewcf-form.php:33
+msgid "A maximum of %d files is allowed."
+msgstr "Höchstens %d Dateien möglich."
+
+#. %s: file name
+#: includes/class-ewcf-form.php:35
+msgid "Remove file: %s"
+msgstr "Datei entfernen: %s"
+
+#. %d: position of the file in the list
+#: includes/class-ewcf-form.php:37
+msgid "Sent file %d"
+msgstr "Gesendete Datei %d"
+
+#. %s: field label
+#: includes/class-ewcf-form.php:43
+msgid "Please choose at least one option for “%s”."
+msgstr "Bitte wählen Sie bei „%s“ mindestens eine Möglichkeit aus."
+
+#. %s: field label
+#: includes/class-ewcf-form.php:44
+msgid "Sending failed. Please try again."
+msgstr "Das Absenden ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+
+#. %s: field label
+#: includes/class-ewcf-form.php:45
+msgid "No connection. Please check your internet connection and try again."
+msgstr ""
+"Keine Verbindung. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie"
+" es erneut."
+
+#: includes/class-ewcf-privacy.php:47
+msgid "Received (UTC)"
+msgstr "Eingang (UTC)"
+
+#: includes/class-ewcf-privacy.php:56
+msgid "Number of files"
+msgstr "Anzahl Dateien"
+
+#: includes/class-ewcf-privacy.php:59
+msgid "Contact form submissions"
+msgstr "Anfragen über das Kontaktformular"
+
+#. %d: number of days
+#: includes/class-ewcf-privacy.php:89
+msgid ""
+"Via the contact form we collect your name, email address, optionally a phone"
+" number, the message, possibly a selection from predefined options and, if "
+"upload is enabled, optionally uploaded files. The data is used solely to "
+"process the request. It is stored in the admin area of the website and "
+"deleted automatically after %d day. The IP address is not stored; to prevent"
+" abuse it is only used as an irreversible hash for one hour at most. "
+"Uploaded images are re-encoded, which removes metadata such as location "
+"data. PDF files are stored unchanged."
+msgid_plural ""
+"Via the contact form we collect your name, email address, optionally a phone"
+" number, the message, possibly a selection from predefined options and, if "
+"upload is enabled, optionally uploaded files. The data is used solely to "
+"process the request. It is stored in the admin area of the website and "
+"deleted automatically after %d days. The IP address is not stored; to "
+"prevent abuse it is only used as an irreversible hash for one hour at most. "
+"Uploaded images are re-encoded, which removes metadata such as location "
+"data. PDF files are stored unchanged."
+msgstr[0] ""
+"Über das Kontaktformular erheben wir Name, E-Mail-Adresse, optional "
+"Telefonnummer, die Nachricht, gegebenenfalls eine Auswahl aus vorgegebenen "
+"Möglichkeiten und, sofern der Upload aktiviert ist, optional hochgeladene "
+"Dateien. Die Daten dienen ausschließlich der Bearbeitung der Anfrage. Sie "
+"werden im Backend der Website gespeichert und nach %d Tag automatisch "
+"gelöscht. Die IP-Adresse wird nicht gespeichert; zur Missbrauchsabwehr wird "
+"sie nur als nicht umkehrbarer Hash für höchstens eine Stunde verwendet. "
+"Hochgeladene Bilder werden neu kodiert, dabei werden Metadaten wie "
+"Standortangaben entfernt. PDF-Dateien werden unverändert gespeichert."
+msgstr[1] ""
+"Über das Kontaktformular erheben wir Name, E-Mail-Adresse, optional "
+"Telefonnummer, die Nachricht, gegebenenfalls eine Auswahl aus vorgegebenen "
+"Möglichkeiten und, sofern der Upload aktiviert ist, optional hochgeladene "
+"Dateien. Die Daten dienen ausschließlich der Bearbeitung der Anfrage. Sie "
+"werden im Backend der Website gespeichert und nach %d Tagen automatisch "
+"gelöscht. Die IP-Adresse wird nicht gespeichert; zur Missbrauchsabwehr wird "
+"sie nur als nicht umkehrbarer Hash für höchstens eine Stunde verwendet. "
+"Hochgeladene Bilder werden neu kodiert, dabei werden Metadaten wie "
+"Standortangaben entfernt. PDF-Dateien werden unverändert gespeichert."
+
+#: includes/class-ewcf-privacy.php:98
+msgid ""
+"To protect against automated abuse, the form uses Cloudflare Turnstile. When"
+" the form is loaded and submitted, technical data (including IP address and "
+"browser information) is transmitted to Cloudflare."
+msgstr ""
+"Zum Schutz vor automatisiertem Missbrauch nutzt das Formular Cloudflare "
+"Turnstile. Dabei werden beim Laden und Absenden technische Daten (u. a. IP-"
+"Adresse, Browserinformationen) an Cloudflare übermittelt."
+
+#: includes/class-ewcf-settings.php:189
+msgid "Text input"
+msgstr "Texteingabe"
+
+#: includes/class-ewcf-settings.php:190
+msgid "Checkboxes"
+msgstr "Checkboxen"
+
+#: includes/class-ewcf-settings.php:191
+msgid "Radio buttons"
+msgstr "Radio-Buttons"
+
+#: includes/class-ewcf-settings.php:192
+msgid "Dropdown"
+msgstr "Dropdown"
+
+#: includes/class-ewcf-settings.php:199
+msgid "Full width"
+msgstr "Volle Breite"
+
+#: includes/class-ewcf-settings.php:236
+msgid "Subject"
+msgstr "Betreff"
+
+#: includes/class-ewcf-settings.php:247
+msgid "Your request"
+msgstr "Ihr Anliegen"
+
+#: includes/class-ewcf-settings.php:53
+msgid "New request via the website"
+msgstr "Neue Anfrage über die Website"
+
+#: includes/class-ewcf-settings.php:54
+msgid ""
+"Thank you, we have received your request. We will get back to you as soon as"
+" possible."
+msgstr ""
+"Vielen Dank, Ihre Anfrage ist bei uns eingegangen. Wir melden uns so rasch "
+"wie möglich bei Ihnen."
+
+#: includes/class-ewcf-settings.php:89
+msgid "Default"
+msgstr "Standard"
+
+#: includes/class-ewcf-submit.php:186
+msgid "Unknown form."
+msgstr "Unbekanntes Formular."
+
+#: includes/class-ewcf-submit.php:192
+msgid ""
+"The session has expired or the form was submitted too quickly. Please wait a"
+" moment and try again."
+msgstr ""
+"Die Sitzung ist abgelaufen oder wurde zu schnell abgeschickt. Bitte warten "
+"Sie einen Moment und versuchen Sie es erneut."
+
+#: includes/class-ewcf-submit.php:198 includes/class-ewcf-submit.php:277
+msgid "Too many requests in a short time. Please try again later."
+msgstr ""
+"Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es später erneut."
+
+#: includes/class-ewcf-submit.php:203
+msgid "The spam check failed. Please reload the page and try again."
+msgstr ""
+"Die Spam-Prüfung ist fehlgeschlagen. Bitte laden Sie die Seite neu und "
+"versuchen Sie es erneut."
+
+#: includes/class-ewcf-submit.php:214
+msgid "Please enter your name."
+msgstr "Bitte geben Sie Ihren Namen an."
+
+#: includes/class-ewcf-submit.php:220
+msgid "Please enter an email address or a phone number."
+msgstr "Bitte geben Sie E-Mail-Adresse oder Telefonnummer an."
+
+#: includes/class-ewcf-submit.php:224
+msgid "Please enter a valid email address."
+msgstr "Bitte geben Sie eine gültige E-Mail-Adresse an."
+
+#: includes/class-ewcf-submit.php:228
+msgid "Please enter your phone number."
+msgstr "Bitte geben Sie Ihre Telefonnummer an."
+
+#: includes/class-ewcf-submit.php:231
+msgid "The phone number contains invalid characters."
+msgstr "Die Telefonnummer enthält ungültige Zeichen."
+
+#: includes/class-ewcf-submit.php:234
+msgid "Please describe your request in a few words."
+msgstr "Bitte beschreiben Sie Ihr Anliegen in einigen Worten."
+
+#. %s: field label
+#: includes/class-ewcf-submit.php:260
+msgid "Please fill in the field “%s”."
+msgstr "Bitte füllen Sie das Feld „%s“ aus."
+
+#. %s: field label
+#: includes/class-ewcf-submit.php:262
+msgid "Please choose an option for “%s”."
+msgstr "Bitte wählen Sie bei „%s“ eine Möglichkeit aus."
+
+#: includes/class-ewcf-submit.php:274
+msgid "The session has expired. Please reload the page and try again."
+msgstr ""
+"Die Sitzung ist abgelaufen. Bitte laden Sie die Seite neu und versuchen Sie "
+"es erneut."
+
+#: includes/class-ewcf-submit.php:289
+msgid ""
+"File upload is currently not possible. Please send your request without a "
+"file."
+msgstr ""
+"Der Datei-Upload ist derzeit nicht möglich. Bitte senden Sie Ihre Anfrage "
+"ohne Datei."
+
+#: includes/class-ewcf-submit.php:318
+msgid "Your request could not be saved. Please try again later."
+msgstr ""
+"Ihre Anfrage konnte nicht gespeichert werden. Bitte versuchen Sie es später "
+"erneut."
+
+#. %d: maximum number of files
+#: includes/class-ewcf-submit.php:388
+msgid "Please upload one file at most."
+msgid_plural "Please upload no more than %d files."
+msgstr[0] "Bitte laden Sie höchstens eine Datei hoch."
+msgstr[1] "Bitte laden Sie höchstens %d Dateien hoch."
+
+#. %d: maximum size per file in MB
+#: includes/class-ewcf-submit.php:406
+msgid "A file is too large (maximum %d MB per file)."
+msgstr "Eine Datei ist zu groß (maximal %d MB je Datei)."
+
+#: includes/class-ewcf-submit.php:412
+msgid "A file could not be uploaded. Please try again."
+msgstr ""
+"Eine Datei konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut."
+
+#: includes/class-ewcf-submit.php:418
+msgid "Invalid upload."
+msgstr "Ungültiger Upload."
+
+#. %s: allowed formats such as "JPG, PNG"
+#: includes/class-ewcf-submit.php:434
+msgid "Only files in the following formats are allowed: %s."
+msgstr "Erlaubt sind nur Dateien im Format %s."
+
+#: includes/class-ewcf-submit.php:442
+msgid "A file is not a valid image."
+msgstr "Eine Datei ist kein gültiges Bild."
+
+#: includes/class-ewcf-submit.php:445
+msgid "An image has too high a resolution. Please reduce its size."
+msgstr "Ein Bild hat eine zu hohe Auflösung. Bitte verkleinern Sie es."
+
+#: includes/class-ewcf-submit.php:451
+msgid "A file is not a valid PDF."
+msgstr "Eine Datei ist kein gültiges PDF."
+
+#: includes/class-ewcf-submit.php:460
+msgid "An image could not be processed. Please try another image or format."
+msgstr ""
+"Ein Bild konnte nicht verarbeitet werden. Bitte versuchen Sie ein anderes "
+"Bild oder Format."
+
+#: includes/class-ewcf-submit.php:480
+msgid "A file could not be saved."
+msgstr "Eine Datei konnte nicht gespeichert werden."
+
+#: includes/class-ewcf-submit.php:495
+msgid "[Sent again]"
+msgstr "[Erneut gesendet]"
+
+#. %s: host name of the website
+#: includes/class-ewcf-submit.php:500
+msgid "New request via the form on %s"
+msgstr "Neue Anfrage über das Formular auf %s"
+
+#. %s: name of the sender
+#: includes/class-ewcf-submit.php:503
+msgid "Name: %s"
+msgstr "Name: %s"
+
+#. %s: email address of the sender
+#: includes/class-ewcf-submit.php:505
+msgid "Email: %s"
+msgstr "E-Mail: %s"
+
+#. %s: phone number of the sender
+#: includes/class-ewcf-submit.php:507
+msgid "Phone: %s"
+msgstr "Telefon: %s"
+
+#. %s: name of the form
+#: includes/class-ewcf-submit.php:511
+msgid "Form: %s"
+msgstr "Formular: %s"
+
+#. %d: number of uploaded files
+#: includes/class-ewcf-submit.php:518
+msgid "Files: %d"
+msgstr "Dateien: %d"
+
+#: includes/class-ewcf-submit.php:524
+msgid "Message:"
+msgstr "Nachricht:"
+
+#: includes/class-ewcf-submit.php:527
+msgid ""
+"View the request with all files (no login needed, also on a smartphone):"
+msgstr "Anfrage mit allen Dateien ansehen (ohne Login, auch am Smartphone):"
+
+#: includes/class-ewcf-submit.php:530
+msgid "In the WordPress admin area (login required):"
+msgstr "Im WordPress-Backend (Login nötig):"
+
+#. %d: number of days
+#: includes/class-ewcf-submit.php:535
+msgid "The request is deleted automatically after %d day."
+msgid_plural "The request is deleted automatically after %d days."
+msgstr[0] "Die Anfrage wird nach %d Tag automatisch gelöscht."
+msgstr[1] "Die Anfrage wird nach %d Tagen automatisch gelöscht."
+
+#. %s: date and time
+#: includes/class-ewcf-view.php:190
+msgid "Received: %s"
+msgstr "Eingang: %s"
+
+#: includes/class-ewcf-view.php:194
+msgid "Call"
+msgstr "Anrufen"
+
+#: includes/class-ewcf-view.php:197
+msgid "Write email"
+msgstr "E-Mail schreiben"
+
+#. %d: number of files
+#: includes/class-ewcf-view.php:222
+msgid "Files (%d)"
+msgstr "Dateien (%d)"
+
+#. %d: position of the photo
+#: includes/class-ewcf-view.php:232
+msgid "Photo %d"
+msgstr "Foto %d"
+
+#. %s: date
+#: includes/class-ewcf-view.php:240
+msgid ""
+"This request will be deleted automatically on %s. The link is meant for you "
+"only."
+msgstr ""
+"Diese Anfrage wird am %s automatisch gelöscht. Der Link ist nur für Sie "
+"bestimmt."
+
+#: includes/class-ewcf-view.php:245
+msgid "Original"
+msgstr "Original"
+
+#: includes/class-ewcf-view.php:245
+msgid "Close"
+msgstr "Schließen"
+
+#: includes/class-ewcf-view.php:247
+msgid "Back"
+msgstr "Zurück"
+
+#: includes/class-ewcf-view.php:247
+msgid "Next"
+msgstr "Weiter"
+
+#: includes/class-ewcf-view.php:78
+msgid "Not available"
+msgstr "Nicht verfügbar"
+
+#: includes/class-ewcf-view.php:79
+msgid "Link invalid or expired"
+msgstr "Link ungültig oder abgelaufen"
+
+#: includes/class-ewcf-view.php:79
+msgid "This request is no longer available."
+msgstr "Diese Anfrage ist nicht mehr verfügbar."

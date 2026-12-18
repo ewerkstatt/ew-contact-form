@@ -3,61 +3,68 @@ Contributors: ewerkstatt
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPL-2.0-or-later
 
-Kontaktformular mit mehreren Formularen, eigenen Feldern und optionalem Datei-Upload. Speichert Anfragen im Backend und löscht sie nach einer einstellbaren Frist.
+Contact form with multiple forms, custom fields and optional file upload. Stores submissions in the admin area and deletes them after a configurable period.
 
 == Description ==
 
-Shortcode: [ew_contact_form] (dunkler Hintergrund) oder [ew_contact_form theme="light"].
+Shortcode: [ew_contact_form] (dark background) or [ew_contact_form theme="light"].
 
-* Felder: Name, E-Mail, Telefon, eigene Felder, Nachricht, Dateien (optional)
-* Eigene Felder je Formular: Texteingabe, Checkboxen, Radio-Buttons, Dropdown
-* Datei-Upload (JPG, PNG, WEBP, GIF, PDF): aktivierbar, Größe und Anzahl einstellbar
-* Speicherung im Backend, automatische Löschung samt Dateien nach einstellbarer Frist
-* Spam-Schutz ohne Checkbox, optional Cloudflare Turnstile
-* dataLayer-Event mit gehashten Nutzerdaten für erweiterte Conversions
+* Fields: name, email, phone, custom fields, message, files (optional)
+* Custom fields per form: text input, checkboxes, radio buttons, dropdown
+* File upload (JPG, PNG, WEBP, GIF, PDF): can be enabled, size and number configurable
+* Stored in the admin area, automatic deletion including files after a configurable period
+* Spam protection without a checkbox, optional Cloudflare Turnstile
+* dataLayer event with hashed user data for enhanced conversions
+* English by default, German (formal) translation included
 
 == Changelog ==
 
+= 1.7.0 =
+* English is now the default language. The German (formal) translation is included and is used automatically for German locales (Settings > General > Site Language)
+* Generated form IDs now start with "form" instead of "formular"; existing IDs are unchanged
+* Date and time follow the WordPress date and time format settings
+* Texts saved in the settings (subject, success message, upload hint) are kept as stored
+
 = 1.6.0 =
-* Breite je Feld einstellbar (volle Breite, 3/4, 2/3, 1/2, 1/3, 1/4); auf kleinen Bildschirmen stehen alle Felder untereinander
+* Width per field (full width, 3/4, 2/3, 1/2, 1/3, 1/4); on small screens all fields are stacked
 
 = 1.5.0 =
-* Eigene Felder je Formular: Texteingabe, Checkboxen, Radio-Buttons, Dropdown (Bezeichnung, Pflicht, Möglichkeiten, Reihenfolge)
-* Zusatzfeld und Auswahlfeld aus früheren Versionen werden automatisch als eigene Felder übernommen
-* Eigene Felder erscheinen in Mail, Backend, Ansichtsseite und Datenschutz-Export
+* Custom fields per form: text input, checkboxes, radio buttons, dropdown (label, required, options, order)
+* Extra field and choice field from earlier versions are converted to custom fields automatically
+* Custom fields appear in the email, admin area, view page and privacy export
 
 = 1.4.0 =
-* Mehrere Formulare: anlegen, duplizieren, löschen; Einstellungen je Formular (Empfänger, Betreff, Felder, Upload)
-* Einbindung per [ew_contact_form id="..."]; das bestehende Formular bleibt unter [ew_contact_form]
-* Anfragenliste nach Formular filterbar, Formularname in Liste, Detailansicht und Benachrichtigung
-* Aufbewahrung, Datenschutz-Link und Turnstile unter "Einstellungen" für alle Formulare
-* Behoben: Wurde das Formular von zwei Besuchern (oder zwei Formularen) in derselben Sekunde geladen, wurde die zweite Anfrage als abgelaufen abgelehnt
+* Multiple forms: create, duplicate, delete; settings per form (recipient, subject, fields, upload)
+* Embedding via [ew_contact_form id="..."]; the existing form stays available as [ew_contact_form]
+* Submission list can be filtered by form, form name shown in list, detail view and notification
+* Retention, privacy link and Turnstile under "Settings" apply to all forms
+* Fixed: if two visitors (or two forms) loaded the form in the same second, the second submission was rejected as expired
 
 = 1.3.2 =
-* Mehrfachbearbeitung: Anfragen als ungelesen oder gelesen markieren
+* Bulk actions: mark submissions as unread or read
 
 = 1.3.1 =
-* Securiy hardening
+* Security hardening
 
 = 1.3.0 =
-* Ansichtslink in der Benachrichtigungs-Mail: Anfrage und Fotos ohne WordPress-Login abrufbar (mobil optimiert, Vorschaubilder, Lightbox mit Wischen)
-* Link gilt bis zur automatischen Löschung (Aufbewahrungsdauer), zufälliger 256-Bit-Token, kein Zugriff auf das Backend
-* Ansichtslink auch in der Detailansicht im Backend
-* Button „Benachrichtigung erneut senden“ in der Detailansicht
-* Anfragenliste: Einträge auswählen und per „Mehrfachbearbeitung“ löschen
+* View link in the notification email: submission and photos can be opened without a WordPress login (mobile optimised, thumbnails, lightbox with swipe)
+* The link is valid until the automatic deletion (retention period), random 256-bit token, no access to the admin area
+* View link also in the admin detail view
+* "Resend notification" button in the detail view
+* Submission list: select entries and delete them with "Bulk actions"
 
 = 1.2.0 =
-* E-Mail und Telefon einzeln als Pflichtfeld oder optional einstellbar (mindestens ein Kontaktweg nötig)
+* Email and phone can each be set to required or optional (at least one way to contact is required)
 
 = 1.1.0 =
-* Layout: Name in der ersten Zeile, E-Mail und Telefon (je halbe Breite) in der zweiten
-* Optionales Zusatzfeld (Textzeile) mit frei wählbarer Bezeichnung, optional als Pflichtfeld
+* Layout: name in the first row, email and phone (half width each) in the second
+* Optional extra field (text line) with a freely chosen label, optionally required
 
 = 1.0.0 =
-* Erste Version, basierend auf dem Anfrageformular-Plugin der E-Werkstatt
-* Datei-Upload aktivierbar (Größe, Anzahl, Formate einstellbar, auch PDF)
-* Frei konfigurierbares Auswahlfeld (Bezeichnung, Feldname, Möglichkeiten, Einfach-/Mehrfachauswahl)
-* Aufbewahrungsdauer, Betreff, Texte einstellbar
+* First version, based on the E-Werkstatt enquiry form plugin
+* File upload can be enabled (size, number and formats configurable, PDF included)
+* Freely configurable choice field (label, field name, options, single or multiple choice)
+* Retention period, subject and texts configurable

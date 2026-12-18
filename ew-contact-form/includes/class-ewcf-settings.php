@@ -1,11 +1,11 @@
 <?php
 /**
- * Einstellungen.
+ * Settings.
  *
- * Formular-Einstellungen liegen in einer Option, gekeyed nach Formular-ID.
- * Das Formular "default" gibt es immer; weitere werden im Backend angelegt und
- * per Shortcode-Attribut id eingebunden (Spalte form_id in der Datenbank).
- * Allgemeine Einstellungen (Datenschutz-Link, Turnstile, Aufbewahrung) gelten für alle Formulare.
+ * Form settings are stored in one option, keyed by form ID.
+ * The form "default" always exists; further forms are created in the admin area and
+ * embedded via the shortcode attribute id (column form_id in the database).
+ * General settings (privacy link, Turnstile, retention) apply to all forms.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -24,14 +24,14 @@ class EWCF_Settings {
 	const MAX_ITEMS  = 50;
 	const MAX_FIELDS = 20;
 
-	/** true: sanitize_forms() ersetzt die gespeicherte Liste, statt sie zu ergänzen (Anlegen/Löschen). */
+	/** true: sanitize_forms() replaces the stored list instead of merging into it (create/delete). */
 	private static $replace = false;
 
 	/* ---------------------------------------------------------------
-	 * Formate
+	 * Formats
 	 * ------------------------------------------------------------- */
 
-	/** Erlaubte Dateiformate: Endung => Bezeichnung, MIME-Typ (aus dem Dateiinhalt ermittelt), Bild ja/nein. */
+	/** Allowed file formats: extension => label, MIME type (determined from the file content), image yes/no. */
 	public static function formats() {
 		return array(
 			'jpg'  => array( 'label' => 'JPG', 'mime' => 'image/jpeg', 'image' => true ),
@@ -43,21 +43,21 @@ class EWCF_Settings {
 	}
 
 	/* ---------------------------------------------------------------
-	 * Formulare
+	 * Forms
 	 * ------------------------------------------------------------- */
 
 	public static function defaults() {
 		return array(
 			'form_title'       => '',
 			'recipient'        => '',
-			'subject'          => 'Neue Anfrage über die Website',
-			'success_message'  => 'Vielen Dank, Ihre Anfrage ist bei uns eingegangen. Wir melden uns so rasch wie möglich bei Ihnen.',
+			'subject'          => __( 'New request via the website', 'ew-contact-form' ),
+			'success_message'  => __( 'Thank you, we have received your request. We will get back to you as soon as possible.', 'ew-contact-form' ),
 			'message_hint'     => '',
 			'email_required'   => 1,
 			'phone_required'   => 0,
 			'fields'           => array(),
 			'upload_enabled'   => 0,
-			'upload_label'     => 'Dateien',
+			'upload_label'     => __( 'Files', 'ew-contact-form' ),
 			'upload_hint'      => '',
 			'upload_max_mb'    => 10,
 			'upload_max_files' => 5,
@@ -79,14 +79,14 @@ class EWCF_Settings {
 		return $ids;
 	}
 
-	/** Anzeigename im Backend. Für gelöschte Formulare bleibt nur die ID. */
+	/** Display name in the admin area. For deleted forms only the ID remains. */
 	public static function title( $id ) {
 		$id    = (string) $id;
 		$forms = self::stored_forms();
 		if ( ! empty( $forms[ $id ]['form_title'] ) ) {
 			return (string) $forms[ $id ]['form_title'];
 		}
-		return self::DEFAULT_FORM === $id ? 'Standard' : $id;
+		return self::DEFAULT_FORM === $id ? __( 'Default', 'ew-contact-form' ) : $id;
 	}
 
 	public static function exists( $id ) {
@@ -94,19 +94,19 @@ class EWCF_Settings {
 	}
 
 	/**
-	 * Freie Formular-ID aus dem Namen. IDs, unter denen noch Anfragen gespeichert sind,
-	 * werden nicht neu vergeben (sonst würden alte Anfragen dem neuen Formular zugeordnet).
+	 * Free form ID derived from the name. IDs under which submissions are still stored
+	 * are not reused (otherwise old submissions would be assigned to the new form).
 	 *
-	 * @param string   $title Formularname.
-	 * @param string[] $used  IDs aus der Datenbank.
+	 * @param string   $title Form name.
+	 * @param string[] $used  IDs from the database.
 	 */
 	public static function unique_id( $title, array $used = array() ) {
 		$base = substr( sanitize_key( sanitize_title( remove_accents( (string) $title ) ) ), 0, 40 );
 		if ( '' === $base ) {
-			$base = 'formular';
+			$base = 'form';
 		}
 		if ( ctype_digit( $base ) ) {
-			$base = 'formular-' . $base; // Rein numerische Array-Schlüssel würden zu Integern.
+			$base = 'form-' . $base; // Purely numeric array keys would become integers.
 		}
 		$taken = array_merge( self::form_ids(), $used );
 		$id    = $base;
@@ -116,7 +116,7 @@ class EWCF_Settings {
 		return $id;
 	}
 
-	/** Alle Formulare (Roh-Einstellungen), "default" immer zuerst. */
+	/** All forms (raw settings), "default" always first. */
 	public static function all_forms() {
 		$out = array();
 		foreach ( self::form_ids() as $id ) {
@@ -125,7 +125,7 @@ class EWCF_Settings {
 		return $out;
 	}
 
-	/** Speichert die vollständige Formularliste (Anlegen, Duplizieren, Löschen). */
+	/** Stores the complete form list (create, duplicate, delete). */
 	public static function save_forms( array $forms ) {
 		self::$replace = true;
 		update_option( self::OPT_FORMS, $forms );
@@ -133,10 +133,10 @@ class EWCF_Settings {
 	}
 
 	/**
-	 * Einstellungen eines Formulars (mit Vorgabewerten ergänzt).
+	 * Settings of a form (completed with defaults).
 	 *
-	 * @param string $id Formular-ID.
-	 * @return array|null Null, wenn es das Formular nicht gibt.
+	 * @param string $id Form ID.
+	 * @return array|null Null if the form does not exist.
 	 */
 	public static function form( $id ) {
 		$id = sanitize_key( (string) $id );
@@ -154,7 +154,7 @@ class EWCF_Settings {
 			return null;
 		}
 		$out = array_merge( self::defaults(), $stored );
-		// Formulare bis 1.4.x kennen Zusatzfeld und Auswahlfeld: als eigene Felder übernehmen, bis sie neu gespeichert werden.
+		// Forms up to 1.4.x have an extra field and a choice field: take them over as custom fields until the form is saved again.
 		if ( ! array_key_exists( 'fields', $stored ) ) {
 			$out['fields'] = self::legacy_fields( $stored );
 		}
@@ -165,10 +165,10 @@ class EWCF_Settings {
 	}
 
 	/* ---------------------------------------------------------------
-	 * Abgeleitete Werte eines Formulars
+	 * Derived values of a form
 	 * ------------------------------------------------------------- */
 
-	/** @return string[] Auswahl-Einträge, einer pro Zeile. */
+	/** @return string[] Choice entries, one per line. */
 	public static function parse_items( $text ) {
 		$out = array();
 		foreach ( preg_split( '/\r\n|\r|\n/', (string) $text ) as $line ) {
@@ -183,20 +183,20 @@ class EWCF_Settings {
 		return array_values( $out );
 	}
 
-	/** Feldtypen für eigene Felder. */
+	/** Field types for custom fields. */
 	public static function field_types() {
 		return array(
-			'text'     => 'Texteingabe',
-			'checkbox' => 'Checkboxen',
-			'radio'    => 'Radio-Buttons',
-			'select'   => 'Dropdown',
+			'text'     => __( 'Text input', 'ew-contact-form' ),
+			'checkbox' => __( 'Checkboxes', 'ew-contact-form' ),
+			'radio'    => __( 'Radio buttons', 'ew-contact-form' ),
+			'select'   => __( 'Dropdown', 'ew-contact-form' ),
 		);
 	}
 
-	/** Feldbreiten in Prozent der Formularbreite (Raster mit 12 Spalten). */
+	/** Field widths as a percentage of the form width (12-column grid). */
 	public static function field_widths() {
 		return array(
-			'100' => 'Volle Breite',
+			'100' => __( 'Full width', 'ew-contact-form' ),
 			'75'  => '3/4',
 			'66'  => '2/3',
 			'50'  => '1/2',
@@ -205,19 +205,19 @@ class EWCF_Settings {
 		);
 	}
 
-	/** @return array[] Eigene Felder: key, label, type, required, width, options. */
+	/** @return array[] Custom fields: key, label, type, required, width, options. */
 	public static function fields( array $form ) {
 		return isset( $form['fields'] ) && is_array( $form['fields'] ) ? $form['fields'] : array();
 	}
 
-	/** Technischer Feldname (nur a-z, 0-9, Unterstrich) aus Name oder Bezeichnung. */
+	/** Technical field name (a-z, 0-9, underscore only) from name or label. */
 	public static function field_key( $label, $name = '' ) {
 		$key = '' !== (string) $name ? strtolower( (string) $name ) : sanitize_title( remove_accents( (string) $label ) );
 		$key = substr( preg_replace( '/[^a-z0-9_]/', '', str_replace( '-', '_', $key ) ), 0, 40 );
-		return '' !== $key ? $key : 'feld';
+		return '' !== $key ? $key : 'field';
 	}
 
-	/** Macht einen Feldnamen eindeutig innerhalb eines Formulars. */
+	/** Makes a field name unique within a form. */
 	private static function unique_key( $key, array &$used ) {
 		$base = substr( $key, 0, 36 );
 		$out  = $key;
@@ -228,12 +228,12 @@ class EWCF_Settings {
 		return $out;
 	}
 
-	/** Zusatzfeld und Auswahlfeld aus Version 1.4 und früher als eigene Felder. */
+	/** Extra field and choice field from version 1.4 and earlier, as custom fields. */
 	private static function legacy_fields( array $s ) {
 		$out  = array();
 		$used = array();
 		if ( ! empty( $s['line_enabled'] ) ) {
-			$label = self::line( isset( $s['line_label'] ) ? $s['line_label'] : '', 80, 'Betreff' );
+			$label = self::line( isset( $s['line_label'] ) ? $s['line_label'] : '', 80, __( 'Subject', 'ew-contact-form' ) );
 			$out[] = array(
 				'key'      => self::unique_key( self::field_key( $label ), $used ),
 				'label'    => $label,
@@ -244,7 +244,7 @@ class EWCF_Settings {
 		}
 		$list = self::parse_items( isset( $s['items_list'] ) && is_string( $s['items_list'] ) ? $s['items_list'] : '' );
 		if ( $list ) {
-			$label = self::line( isset( $s['items_label'] ) ? $s['items_label'] : '', 80, 'Ihr Anliegen' );
+			$label = self::line( isset( $s['items_label'] ) ? $s['items_label'] : '', 80, __( 'Your request', 'ew-contact-form' ) );
 			$name  = isset( $s['items_name'] ) && is_string( $s['items_name'] ) ? $s['items_name'] : '';
 			$out[] = array(
 				'key'      => self::unique_key( self::field_key( $label, $name ), $used ),
@@ -257,7 +257,7 @@ class EWCF_Settings {
 		return $out;
 	}
 
-	/** @return string[] Aktive Endungen. */
+	/** @return string[] Active extensions. */
 	public static function upload_formats( array $form ) {
 		$all = self::formats();
 		$out = array();
@@ -273,7 +273,7 @@ class EWCF_Settings {
 		return ! empty( $form['upload_enabled'] ) && (bool) self::upload_formats( $form );
 	}
 
-	/** @return string[] MIME-Typen der aktiven Formate. */
+	/** @return string[] MIME types of the active formats. */
 	public static function upload_mimes( array $form ) {
 		$all  = self::formats();
 		$out  = array();
@@ -283,7 +283,7 @@ class EWCF_Settings {
 		return $out;
 	}
 
-	/** Anzeige wie "JPG, PNG, PDF". */
+	/** Display like "JPG, PNG, PDF". */
 	public static function upload_format_label( array $form ) {
 		$all = self::formats();
 		$out = array();
@@ -297,7 +297,7 @@ class EWCF_Settings {
 		return max( 1, min( 10, (int) $form['upload_max_files'] ) );
 	}
 
-	/** Server-Obergrenze für eine Datei (kleinerer Wert aus upload_max_filesize und post_max_size), 0 = unbekannt. */
+	/** Server limit for one file (the smaller of upload_max_filesize and post_max_size), 0 = unknown. */
 	public static function server_limit() {
 		$vals = array(
 			(int) wp_convert_hr_to_bytes( (string) ini_get( 'upload_max_filesize' ) ),
@@ -312,7 +312,7 @@ class EWCF_Settings {
 		return $vals ? (int) min( $vals ) : 0;
 	}
 
-	/** Wirksame Maximalgröße je Datei in Bytes (Einstellung, begrenzt durch den Server). */
+	/** Effective maximum size per file in bytes (setting, capped by the server). */
 	public static function upload_max_bytes( array $form ) {
 		$bytes  = max( 1, min( 50, (int) $form['upload_max_mb'] ) ) * 1048576;
 		$server = self::server_limit();
@@ -320,7 +320,7 @@ class EWCF_Settings {
 	}
 
 	/* ---------------------------------------------------------------
-	 * Allgemein
+	 * General
 	 * ------------------------------------------------------------- */
 
 	public static function retention_days() {
@@ -333,10 +333,10 @@ class EWCF_Settings {
 	}
 
 	/* ---------------------------------------------------------------
-	 * Sanitizing (register_setting)
+	 * Sanitising (register_setting)
 	 * ------------------------------------------------------------- */
 
-	/** Werte kommen aus options.php und sind dort bereits per wp_unslash() bereinigt. */
+	/** Values come from options.php, where they have already been unslashed. */
 	public static function sanitize_forms( $input ) {
 		$out   = self::$replace ? array() : self::stored_forms();
 		$input = is_array( $input ) ? $input : array();
@@ -345,7 +345,7 @@ class EWCF_Settings {
 			if ( '' === $id || ! is_array( $form ) ) {
 				continue;
 			}
-			// Ein in einem anderen Tab gelöschtes Formular darf durch "Speichern" nicht neu entstehen.
+			// A form deleted in another tab must not reappear through "Save".
 			if ( ! self::$replace && self::DEFAULT_FORM !== $id && ! isset( $out[ $id ] ) ) {
 				continue;
 			}
@@ -395,7 +395,7 @@ class EWCF_Settings {
 		);
 	}
 
-	/** Eigene Felder aus dem Backend-Formular. Felder ohne Bezeichnung oder Auswahlfelder ohne Möglichkeiten entfallen. */
+	/** Custom fields from the admin form. Fields without a label or choice fields without options are dropped. */
 	public static function sanitize_fields( $raw ) {
 		$out   = array();
 		$used  = array();
