@@ -14,6 +14,16 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
+    # Server details live in repository secrets, not in this file:
+    #   DEPLOY_HOST  SSH host
+    #   DEPLOY_USER  SSH user
+    #   DEPLOY_BASE  server directory of the repository (contains packages/ and archive/)
+    #   DEPLOY_KEY   private SSH key
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_BASE: ${{ secrets.DEPLOY_BASE }}
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -74,14 +84,14 @@ jobs:
           mkdir -p ~/.ssh
           echo "${{ secrets.DEPLOY_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan w013076f.kasserver.com >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
       - name: Archive existing ZIP on server
         run: |
           SLUG="${{ env.PLUGIN_SLUG }}"
-          ssh -i ~/.ssh/id_ed25519 ssh-w013076f@w013076f.kasserver.com bash << ENDSSH
-            PACKAGES="/www/htdocs/w013076f/repository.ewerkstatt.com/packages"
-            ARCHIVE="/www/htdocs/w013076f/repository.ewerkstatt.com/archive"
+          ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" bash << ENDSSH
+            PACKAGES="${DEPLOY_BASE}/packages"
+            ARCHIVE="${DEPLOY_BASE}/archive"
             ZIP="\${PACKAGES}/${SLUG}.zip"
             if [ -f "\$ZIP" ]; then
               mkdir -p "\$ARCHIVE"
@@ -103,7 +113,7 @@ jobs:
           rsync -avz \
             -e "ssh -i ~/.ssh/id_ed25519" \
             ${{ env.PLUGIN_SLUG }}.zip \
-            ssh-w013076f@w013076f.kasserver.com:/www/htdocs/w013076f/repository.ewerkstatt.com/packages/
+            "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_BASE/packages/"
 
       - name: Cleanup
         run: rm -rf ~/.ssh
