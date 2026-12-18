@@ -10,6 +10,8 @@ Contact form with multiple forms, custom fields and optional file upload. Stores
 
 == Description ==
 
+Documentation (installation and usage): https://www.ewerkstatt.com/documentations/ew-contact-form/
+
 Shortcode: [ew_contact_form] (dark background) or [ew_contact_form theme="light"].
 
 * Fields: name, email, phone, custom fields, message, files (optional)

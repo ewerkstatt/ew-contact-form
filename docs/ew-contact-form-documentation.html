@@ -139,14 +139,14 @@
 <p>full width, 3/4, 2/3, 1/2, 1/3 or 1/4</p>
 <p>Narrower fields sit next to each other as long as the widths fit into one row. A field "Postcode" at 1/4 and a field "City" at 3/4 form one row. On narrow screens (below 600 px) all fields are stacked at full width.</p>
 
-<h3>Field name (Erweitert / advanced)</h3>
-<p>Under "Erweitert" you find the technical field name. If you leave it empty, the plugin generates it from the label. You only need it if you want to address the field in Tag Manager or in your own code. Do not change it after the form is live, otherwise old and new submissions no longer match.</p>
+<h3>Field name (under "Advanced")</h3>
+<p>Under "Advanced" you find the technical field name. If you leave it empty, the plugin generates it from the label. You only need it if you want to address the field in Tag Manager or in your own code. Do not change it after the form is live, otherwise old and new submissions no longer match.</p>
 
 <h3>Validation</h3>
 <p>The plugin checks required fields in the browser and again on the server. For choice fields, the server only accepts values that appear in the options.</p>
 
 <h2 id="upload">File upload</h2>
-<p>Upload is off by default. Enable it in the section <strong>Datei-Upload</strong> of the form.</p>
+<p>Upload is off by default. Enable it in the section <strong>File upload</strong> of the form.</p>
 <table>
 <thead>
 <tr><th>Setting</th><th>Meaning</th></tr>
@@ -279,7 +279,7 @@
 <li>Mail is sent through <code>wp_mail()</code>. If your server does not deliver mail reliably, set up an SMTP plugin.</li>
 </ul>
 
-<h3>"Sitzung abgelaufen" (session expired) when submitting</h3>
+<h3>"The session has expired or the form was submitted too quickly" when submitting</h3>
 <p>The time token is valid for 6 hours after the page loads and for a single submission. If a page stays open longer, reload it and submit the form again. The same happens if a caching plugin serves a page for more than 6 hours. Shorten the page's cache lifetime or exclude it from the page cache.</p>
 
 <h3>Upload does not work</h3>

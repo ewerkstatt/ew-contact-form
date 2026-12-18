@@ -2,6 +2,8 @@
 
 WordPress plugin by E-Werkstatt e.U.: contact form with multiple forms, custom fields and optional file upload. Delivery and updates via `repository.ewerkstatt.com`.
 
+Documentation (installation and usage): <https://www.ewerkstatt.com/documentations/ew-contact-form/>
+
 ## Features
 
 - Shortcode `[ew_contact_form]` (dark background) and `[ew_contact_form theme="light"]`
