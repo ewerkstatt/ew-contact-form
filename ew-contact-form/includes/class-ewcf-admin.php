@@ -30,10 +30,95 @@ class EWCF_Admin {
 	public static function menu() {
 		$unread = self::unread_count();
 		$label  = 'EW Contact Form' . ( $unread ? ' <span class="awaiting-mod">' . (int) $unread . '</span>' : '' );
-		add_menu_page( 'EW Contact Form', $label, self::cap(), self::PAGE, array( __CLASS__, 'page' ), 'dashicons-email-alt', 26 );
+		$hook = add_menu_page( 'EW Contact Form', $label, self::cap(), self::PAGE, array( __CLASS__, 'page' ), 'dashicons-email-alt', 26 );
+		// Optional list columns: shown under "Screen Options" > "Columns".
+		add_action( 'load-' . $hook, array( __CLASS__, 'register_columns' ) );
 		add_submenu_page( self::PAGE, __( 'Submissions', 'ew-contact-form' ), __( 'Submissions', 'ew-contact-form' ), self::cap(), self::PAGE, array( __CLASS__, 'page' ) );
 		add_submenu_page( self::PAGE, __( 'Forms', 'ew-contact-form' ), __( 'Forms', 'ew-contact-form' ), self::cap(), EWCF_Admin_Forms::PAGE, array( 'EWCF_Admin_Forms', 'page' ) );
 		add_submenu_page( self::PAGE, __( 'Settings', 'ew-contact-form' ), __( 'Settings', 'ew-contact-form' ), self::cap(), self::PAGE_SET, array( __CLASS__, 'settings_page' ) );
+	}
+
+	/** Registers the column picker of the submission list (Screen Options). */
+	public static function register_columns() {
+		$screen = get_current_screen();
+		if ( ! $screen || isset( $_GET['view'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+		add_filter( 'manage_' . $screen->id . '_columns', array( __CLASS__, 'columns' ) );
+		add_filter( 'default_hidden_columns', array( __CLASS__, 'default_hidden' ), 10, 2 );
+	}
+
+	/** Whether the list needs a "Form" column (more than one form). */
+	private static function show_form() {
+		$ids = array_unique( array_merge( EWCF_Settings::form_ids(), array_map( 'strval', array_keys( EWCF_Storage::counts_by_form() ) ) ) );
+		return count( $ids ) > 1;
+	}
+
+	/** Column ID for a custom field label. */
+	private static function field_col( $label ) {
+		return 'cf_' . substr( md5( $label ), 0, 8 );
+	}
+
+	/** @return string[] Labels of all custom fields of all forms (unique). */
+	private static function field_labels() {
+		$labels = array();
+		foreach ( EWCF_Settings::form_ids() as $fid ) {
+			$form = EWCF_Settings::form( $fid );
+			if ( ! $form ) {
+				continue;
+			}
+			foreach ( EWCF_Settings::fields( $form ) as $f ) {
+				$labels[ self::field_col( $f['label'] ) ] = $f['label'];
+			}
+		}
+		return $labels;
+	}
+
+	/** Fixed columns first; everything else can be switched on in Screen Options. */
+	public static function columns( $cols ) {
+		$cols = array(
+			'cb'       => '',
+			'received' => __( 'Received', 'ew-contact-form' ),
+			'name'     => __( 'Name', 'ew-contact-form' ),
+		);
+		if ( self::show_form() ) {
+			$cols['form'] = __( 'Form', 'ew-contact-form' );
+		}
+		$cols['expires']   = __( 'Deleted on', 'ew-contact-form' );
+		$cols['email']     = __( 'Email', 'ew-contact-form' );
+		$cols['phone']     = __( 'Phone', 'ew-contact-form' );
+		$cols['selection'] = __( 'Selection', 'ew-contact-form' );
+		$cols['files']     = __( 'Files', 'ew-contact-form' );
+		foreach ( self::field_labels() as $key => $label ) {
+			$cols[ $key ] = $label;
+		}
+		return $cols;
+	}
+
+	/** Hidden until the user switches them on. */
+	public static function default_hidden( $hidden, $screen ) {
+		$hidden = array_merge( (array) $hidden, array( 'email', 'phone', 'selection', 'files' ), array_keys( self::field_labels() ) );
+		return $hidden;
+	}
+
+	/** Cell content of an optional column. */
+	private static function cell( $key, array $r, array $files ) {
+		switch ( $key ) {
+			case 'email':
+				return esc_html( $r['email'] );
+			case 'phone':
+				return esc_html( $r['phone'] );
+			case 'selection':
+				return esc_html( EWCF_Storage::choice_summary( $r ) );
+			case 'files':
+				return esc_html( count( $files ) );
+		}
+		foreach ( EWCF_Storage::fields_of_row( $r ) as $f ) {
+			if ( self::field_col( $f['label'] ) === $key ) {
+				return esc_html( $f['value'] );
+			}
+		}
+		return '';
 	}
 
 	private static function unread_count() {
@@ -75,6 +160,9 @@ class EWCF_Admin {
 		// Forms from the settings plus those that still have submissions.
 		$form_ids  = array_values( array_unique( array_merge( EWCF_Settings::form_ids(), array_map( 'strval', array_keys( $counts ) ) ) ) );
 		$show_form = count( $form_ids ) > 1;
+		$screen    = get_current_screen();
+		$cols      = array_diff_key( get_column_headers( $screen ), array( 'cb' => 1 ) );
+		$hidden    = get_hidden_columns( $screen );
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Submissions', 'ew-contact-form' ); ?></h1>
@@ -140,11 +228,13 @@ class EWCF_Admin {
 			<table class="widefat striped">
 				<thead><tr>
 					<td class="manage-column column-cb check-column"><input type="checkbox" aria-label="<?php esc_attr_e( 'Select all', 'ew-contact-form' ); ?>"></td>
-					<th><?php esc_html_e( 'Received', 'ew-contact-form' ); ?></th><th><?php esc_html_e( 'Name', 'ew-contact-form' ); ?></th><?php echo $show_form ? '<th>' . esc_html__( 'Form', 'ew-contact-form' ) . '</th>' : ''; ?><th><?php esc_html_e( 'Email', 'ew-contact-form' ); ?></th><th><?php esc_html_e( 'Selection', 'ew-contact-form' ); ?></th><th><?php esc_html_e( 'Files', 'ew-contact-form' ); ?></th><th><?php esc_html_e( 'Deleted on', 'ew-contact-form' ); ?></th>
+					<?php foreach ( $cols as $key => $title ) : ?>
+						<th scope="col" id="<?php echo esc_attr( $key ); ?>" class="manage-column column-<?php echo esc_attr( $key ); ?><?php echo in_array( $key, $hidden, true ) ? ' hidden' : ''; ?>"><?php echo esc_html( $title ); ?></th>
+					<?php endforeach; ?>
 				</tr></thead>
 				<tbody>
 				<?php if ( ! $rows ) : ?>
-					<tr><td colspan="<?php echo $show_form ? 8 : 7; ?>"><?php esc_html_e( 'No submissions yet.', 'ew-contact-form' ); ?></td></tr>
+					<tr><td colspan="<?php echo (int) count( $cols ) + 1; ?>"><?php esc_html_e( 'No submissions yet.', 'ew-contact-form' ); ?></td></tr>
 				<?php endif; ?>
 				<?php foreach ( $rows as $r ) : ?>
 					<?php
@@ -153,15 +243,22 @@ class EWCF_Admin {
 					?>
 					<tr>
 						<th scope="row" class="check-column"><input type="checkbox" name="ids[]" value="<?php echo esc_attr( (int) $r['id'] ); ?>" aria-label="<?php /* translators: %s: name of the sender */ echo esc_attr( sprintf( __( 'Select submission from %s', 'ew-contact-form' ), $r['name'] ) ); ?>"></th>
-						<td><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( self::fmt( strtotime( $r['created_at'] . ' UTC' ) ) ); ?></a></td>
-						<td><a href="<?php echo esc_url( $url ); ?>"><?php echo $r['is_read'] ? '' : '<strong>'; echo esc_html( $r['name'] ); echo $r['is_read'] ? '' : '</strong>'; ?></a></td>
-						<?php if ( $show_form ) : ?>
-							<td><?php echo esc_html( EWCF_Settings::title( $r['form_id'] ) ); ?></td>
-						<?php endif; ?>
-						<td><?php echo esc_html( $r['email'] ); ?></td>
-						<td><?php echo esc_html( EWCF_Storage::choice_summary( $r ) ); ?></td>
-						<td><?php echo esc_html( count( $files ) ); ?></td>
-						<td><?php echo esc_html( self::fmt( EWCF_Storage::expires_at( $r['created_at'] ), true ) ); ?></td>
+						<?php foreach ( $cols as $key => $title ) : ?>
+							<?php
+							$cls = 'column-' . $key . ( in_array( $key, $hidden, true ) ? ' hidden' : '' );
+							if ( 'received' === $key ) :
+								?>
+								<td class="<?php echo esc_attr( $cls ); ?>" data-colname="<?php echo esc_attr( $title ); ?>"><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( self::fmt( strtotime( $r['created_at'] . ' UTC' ) ) ); ?></a></td>
+							<?php elseif ( 'name' === $key ) : ?>
+								<td class="<?php echo esc_attr( $cls ); ?>"><a href="<?php echo esc_url( $url ); ?>"><?php echo $r['is_read'] ? '' : '<strong>'; echo esc_html( $r['name'] ); echo $r['is_read'] ? '' : '</strong>'; ?></a></td>
+							<?php elseif ( 'form' === $key ) : ?>
+								<td class="<?php echo esc_attr( $cls ); ?>"><?php echo esc_html( EWCF_Settings::title( $r['form_id'] ) ); ?></td>
+							<?php elseif ( 'expires' === $key ) : ?>
+								<td class="<?php echo esc_attr( $cls ); ?>"><?php echo esc_html( self::fmt( EWCF_Storage::expires_at( $r['created_at'] ), true ) ); ?></td>
+							<?php else : ?>
+								<td class="<?php echo esc_attr( $cls ); ?>"><?php echo self::cell( $key, $r, $files ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in cell() ?></td>
+							<?php endif; ?>
+						<?php endforeach; ?>
 					</tr>
 				<?php endforeach; ?>
 				</tbody>

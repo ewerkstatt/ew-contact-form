@@ -116,8 +116,8 @@ msgstr "Name des Formulars"
 msgid "Only visible in the admin area and in the notification."
 msgstr "Nur im Backend und in der Benachrichtigung sichtbar."
 
-#: includes/class-ewcf-admin-forms.php:262 includes/class-ewcf-admin.php:143
-#: includes/class-ewcf-admin.php:215
+#: includes/class-ewcf-admin-forms.php:262 includes/class-ewcf-admin.php:85
+#: includes/class-ewcf-admin.php:312
 msgid "Form"
 msgstr "Formular"
 
@@ -182,10 +182,10 @@ msgstr ""
 "Die Breite gilt ab 600 px Bildschirmbreite, darunter stehen alle Felder "
 "untereinander."
 
-#: includes/class-ewcf-admin-forms.php:30 includes/class-ewcf-admin.php:50
-#: includes/class-ewcf-admin.php:284 includes/class-ewcf-admin.php:296
-#: includes/class-ewcf-admin.php:337 includes/class-ewcf-admin.php:363
-#: includes/class-ewcf-admin.php:417
+#: includes/class-ewcf-admin-forms.php:30 includes/class-ewcf-admin.php:135
+#: includes/class-ewcf-admin.php:381 includes/class-ewcf-admin.php:393
+#: includes/class-ewcf-admin.php:434 includes/class-ewcf-admin.php:460
+#: includes/class-ewcf-admin.php:514
 msgid "You do not have permission to do this."
 msgstr "Keine Berechtigung."
 
@@ -241,8 +241,8 @@ msgid "Empty = automatic (formats, size, number)."
 msgstr "Leer = automatisch (Formate, Größe, Anzahl)."
 
 #. %s: link to the forms page
-#: includes/class-ewcf-admin-forms.php:53 includes/class-ewcf-admin.php:35
-#: includes/class-ewcf-admin.php:35 includes/class-ewcf-admin.php:429
+#: includes/class-ewcf-admin-forms.php:53 includes/class-ewcf-admin.php:37
+#: includes/class-ewcf-admin.php:37 includes/class-ewcf-admin.php:526
 msgid "Forms"
 msgstr "Formulare"
 
@@ -251,8 +251,8 @@ msgid "Form deleted."
 msgstr "Formular gelöscht."
 
 #. %d: position of the file in the list
-#: includes/class-ewcf-admin-forms.php:58 includes/class-ewcf-admin.php:143
-#: includes/class-ewcf-admin.php:216 includes/class-ewcf-form.php:38
+#: includes/class-ewcf-admin-forms.php:58 includes/class-ewcf-admin.php:82
+#: includes/class-ewcf-admin.php:313 includes/class-ewcf-form.php:38
 #: includes/class-ewcf-privacy.php:48
 msgid "Name"
 msgstr "Name"
@@ -266,8 +266,8 @@ msgstr "Empfänger"
 msgid "Upload"
 msgstr "Upload"
 
-#: includes/class-ewcf-admin-forms.php:58 includes/class-ewcf-admin.php:34
-#: includes/class-ewcf-admin.php:34 includes/class-ewcf-admin.php:80
+#: includes/class-ewcf-admin-forms.php:58 includes/class-ewcf-admin.php:36
+#: includes/class-ewcf-admin.php:36 includes/class-ewcf-admin.php:168
 msgid "Submissions"
 msgstr "Anfragen"
 
@@ -300,7 +300,7 @@ msgstr ""
 "Formular löschen? Der Shortcode zeigt dann nichts mehr an. Gespeicherte "
 "Anfragen bleiben bis zur automatischen Löschung erhalten."
 
-#: includes/class-ewcf-admin-forms.php:81 includes/class-ewcf-admin.php:135
+#: includes/class-ewcf-admin-forms.php:81 includes/class-ewcf-admin.php:223
 msgid "Delete"
 msgstr "Löschen"
 
@@ -328,8 +328,29 @@ msgstr ""
 "Aus dem Namen entsteht die ID für den Shortcode. Sie bleibt auch bei einer "
 "späteren Umbenennung gleich."
 
+#. %d: number of submissions
+#: includes/class-ewcf-admin.php:171
+msgid "%d submission deleted."
+msgid_plural "%d submissions deleted."
+msgstr[0] "%d Anfrage gelöscht."
+msgstr[1] "%d Anfragen gelöscht."
+
+#. %d: number of submissions
+#: includes/class-ewcf-admin.php:183
+msgid "%d submission marked as read."
+msgid_plural "%d submissions marked as read."
+msgstr[0] "%d Anfrage als gelesen markiert."
+msgstr[1] "%d Anfragen als gelesen markiert."
+
+#. %d: number of submissions
+#: includes/class-ewcf-admin.php:186
+msgid "%d submission marked as unread."
+msgid_plural "%d submissions marked as unread."
+msgstr[0] "%d Anfrage als ungelesen markiert."
+msgstr[1] "%d Anfragen als ungelesen markiert."
+
 #. %d: number of days
-#: includes/class-ewcf-admin.php:109
+#: includes/class-ewcf-admin.php:197
 msgid ""
 "Submissions are deleted automatically, together with their files, %d day "
 "after they are received."
@@ -341,108 +362,84 @@ msgstr[0] ""
 msgstr[1] ""
 "Anfragen werden %d Tage nach Eingang automatisch samt Dateien gelöscht."
 
-#: includes/class-ewcf-admin.php:117
+#: includes/class-ewcf-admin.php:205
 msgid "All"
 msgstr "Alle"
 
-#: includes/class-ewcf-admin.php:119
+#: includes/class-ewcf-admin.php:207
 msgid "(deleted)"
 msgstr "(gelöscht)"
 
-#: includes/class-ewcf-admin.php:123
+#: includes/class-ewcf-admin.php:211
 msgid "Please select entries first."
 msgstr "Bitte zuerst Einträge auswählen."
 
-#: includes/class-ewcf-admin.php:123
+#: includes/class-ewcf-admin.php:211
 msgid "Permanently delete the selected submissions and their files?"
 msgstr "Ausgewählte Anfragen samt Dateien endgültig löschen?"
 
-#: includes/class-ewcf-admin.php:130 includes/class-ewcf-admin.php:132
+#: includes/class-ewcf-admin.php:218 includes/class-ewcf-admin.php:220
 msgid "Bulk actions"
 msgstr "Mehrfachbearbeitung"
 
-#: includes/class-ewcf-admin.php:133
+#: includes/class-ewcf-admin.php:221
 msgid "Mark as unread"
 msgstr "Als ungelesen markieren"
 
-#: includes/class-ewcf-admin.php:134
+#: includes/class-ewcf-admin.php:222
 msgid "Mark as read"
 msgstr "Als gelesen markieren"
 
-#: includes/class-ewcf-admin.php:137
+#: includes/class-ewcf-admin.php:225
 msgid "Apply"
 msgstr "Übernehmen"
 
-#: includes/class-ewcf-admin.php:142
+#: includes/class-ewcf-admin.php:230
 msgid "Select all"
 msgstr "Alle auswählen"
 
-#: includes/class-ewcf-admin.php:143 includes/class-ewcf-admin.php:212
-msgid "Received"
-msgstr "Eingang"
-
-#. %d: position of the file in the list
-#: includes/class-ewcf-admin.php:143 includes/class-ewcf-admin.php:217
-#: includes/class-ewcf-form.php:39 includes/class-ewcf-privacy.php:49
-#: includes/class-ewcf-view.php:206
-msgid "Email"
-msgstr "E-Mail"
-
-#: includes/class-ewcf-admin.php:143
-msgid "Selection"
-msgstr "Auswahl"
-
-#: includes/class-ewcf-admin.php:143 includes/class-ewcf-admin.php:224
-#: includes/class-ewcf-settings.php:60
-msgid "Files"
-msgstr "Dateien"
-
-#: includes/class-ewcf-admin.php:143 includes/class-ewcf-admin.php:213
-msgid "Deleted on"
-msgstr "Löschung am"
-
-#: includes/class-ewcf-admin.php:147
+#: includes/class-ewcf-admin.php:237
 msgid "No submissions yet."
 msgstr "Noch keine Anfragen."
 
 #. %s: name of the sender
-#: includes/class-ewcf-admin.php:155
+#: includes/class-ewcf-admin.php:245
 msgid "Select submission from %s"
 msgstr "Anfrage von %s auswählen"
 
-#: includes/class-ewcf-admin.php:193
+#: includes/class-ewcf-admin.php:290
 msgid "Submission"
 msgstr "Anfrage"
 
-#: includes/class-ewcf-admin.php:193
+#: includes/class-ewcf-admin.php:290
 msgid "This submission does not exist (any more)."
 msgstr "Die Anfrage existiert nicht (mehr)."
 
-#: includes/class-ewcf-admin.php:193 includes/class-ewcf-admin.php:203
+#: includes/class-ewcf-admin.php:290 includes/class-ewcf-admin.php:300
 msgid "Back to list"
 msgstr "Zurück zur Liste"
 
 #. %s: name of the sender
-#: includes/class-ewcf-admin.php:202 includes/class-ewcf-view.php:157
+#: includes/class-ewcf-admin.php:299 includes/class-ewcf-view.php:162
 msgid "Submission from %s"
 msgstr "Anfrage von %s"
 
-#: includes/class-ewcf-admin.php:206
+#: includes/class-ewcf-admin.php:303
 msgid "Notification sent again."
 msgstr "Benachrichtigung wurde erneut gesendet."
 
-#: includes/class-ewcf-admin.php:208
+#: includes/class-ewcf-admin.php:305
 msgid ""
 "The email could not be sent. Please check the mail settings of the website."
 msgstr ""
 "Die E-Mail konnte nicht gesendet werden. Bitte die Mail-Einstellungen der "
 "Website prüfen."
 
-#: includes/class-ewcf-admin.php:214
+#: includes/class-ewcf-admin.php:311
 msgid "View link"
 msgstr "Ansichtslink"
 
-#: includes/class-ewcf-admin.php:214
+#: includes/class-ewcf-admin.php:311
 msgid ""
 "Accessible without login, valid until automatic deletion. Same link as in "
 "the notification email."
@@ -451,27 +448,21 @@ msgstr ""
 "Benachrichtigungs-Mail."
 
 #. %d: position of the file in the list
-#: includes/class-ewcf-admin.php:218 includes/class-ewcf-form.php:40
-#: includes/class-ewcf-privacy.php:50 includes/class-ewcf-view.php:209
-msgid "Phone"
-msgstr "Telefon"
-
-#. %d: position of the file in the list
-#: includes/class-ewcf-admin.php:222 includes/class-ewcf-form.php:41
-#: includes/class-ewcf-privacy.php:55 includes/class-ewcf-view.php:216
+#: includes/class-ewcf-admin.php:319 includes/class-ewcf-form.php:41
+#: includes/class-ewcf-privacy.php:55 includes/class-ewcf-view.php:221
 msgid "Message"
 msgstr "Nachricht"
 
 #. %d: position of the file
-#: includes/class-ewcf-admin.php:229 includes/class-ewcf-view.php:227
+#: includes/class-ewcf-admin.php:326 includes/class-ewcf-view.php:232
 msgid "Open PDF %d"
 msgstr "PDF %d öffnen"
 
-#: includes/class-ewcf-admin.php:245
+#: includes/class-ewcf-admin.php:342
 msgid "Resend notification"
 msgstr "Benachrichtigung erneut senden"
 
-#: includes/class-ewcf-admin.php:248
+#: includes/class-ewcf-admin.php:345
 msgid ""
 "The form of this submission has been deleted, so the notification cannot be "
 "resent."
@@ -479,29 +470,29 @@ msgstr ""
 "Das Formular dieser Anfrage wurde gelöscht, die Benachrichtigung kann nicht "
 "erneut gesendet werden."
 
-#: includes/class-ewcf-admin.php:250
+#: includes/class-ewcf-admin.php:347
 msgid "Permanently delete this submission and its files?"
 msgstr "Diese Anfrage samt Dateien endgültig löschen?"
 
-#: includes/class-ewcf-admin.php:254
+#: includes/class-ewcf-admin.php:351
 msgid "Delete now"
 msgstr "Jetzt löschen"
 
-#: includes/class-ewcf-admin.php:36 includes/class-ewcf-admin.php:36
+#: includes/class-ewcf-admin.php:38 includes/class-ewcf-admin.php:38
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: includes/class-ewcf-admin.php:371 includes/class-ewcf-admin.php:375
-#: includes/class-ewcf-admin.php:379
+#: includes/class-ewcf-admin.php:468 includes/class-ewcf-admin.php:472
+#: includes/class-ewcf-admin.php:476
 msgid "Not found."
 msgstr "Nicht gefunden."
 
-#: includes/class-ewcf-admin.php:421
+#: includes/class-ewcf-admin.php:518
 msgid "General settings"
 msgstr "Allgemeine Einstellungen"
 
 #. %s: link to the forms page
-#: includes/class-ewcf-admin.php:428
+#: includes/class-ewcf-admin.php:525
 msgid ""
 "Applies to all forms. Recipient, subject, fields and upload are set per form"
 " under %s."
@@ -509,27 +500,27 @@ msgstr ""
 "Gelten für alle Formulare. Empfänger, Betreff, Felder und Upload stellen Sie"
 " je Formular unter %s ein."
 
-#: includes/class-ewcf-admin.php:440
+#: includes/class-ewcf-admin.php:537
 msgid "Retention (days)"
 msgstr "Aufbewahrung (Tage)"
 
-#: includes/class-ewcf-admin.php:442
+#: includes/class-ewcf-admin.php:539
 msgid "Submissions and files are deleted automatically after this period."
 msgstr "Anfragen und Dateien werden danach automatisch gelöscht."
 
-#: includes/class-ewcf-admin.php:442
+#: includes/class-ewcf-admin.php:539
 msgid "The value is defined in wp-config.php."
 msgstr "Der Wert ist in der wp-config.php festgelegt."
 
-#: includes/class-ewcf-admin.php:445
+#: includes/class-ewcf-admin.php:542
 msgid "Link to privacy policy"
 msgstr "Link zur Datenschutzerklärung"
 
-#: includes/class-ewcf-admin.php:447
+#: includes/class-ewcf-admin.php:544
 msgid "Empty = privacy page from the WordPress settings."
 msgstr "Leer = Datenschutzseite aus den WordPress-Einstellungen."
 
-#: includes/class-ewcf-admin.php:456
+#: includes/class-ewcf-admin.php:553
 msgid ""
 "Optional. Turnstile is only active if both keys are entered. Spam protection"
 " via honeypot, time token and rate limit is always on."
@@ -537,26 +528,36 @@ msgstr ""
 "Optional. Nur wenn beide Schlüssel eingetragen sind, wird Turnstile aktiv. "
 "Der Spam-Schutz per Honeypot, Zeit-Token und Begrenzung läuft immer."
 
-#. %d: number of submissions
-#: includes/class-ewcf-admin.php:83
-msgid "%d submission deleted."
-msgid_plural "%d submissions deleted."
-msgstr[0] "%d Anfrage gelöscht."
-msgstr[1] "%d Anfragen gelöscht."
+#: includes/class-ewcf-admin.php:81 includes/class-ewcf-admin.php:309
+msgid "Received"
+msgstr "Eingang"
 
-#. %d: number of submissions
-#: includes/class-ewcf-admin.php:95
-msgid "%d submission marked as read."
-msgid_plural "%d submissions marked as read."
-msgstr[0] "%d Anfrage als gelesen markiert."
-msgstr[1] "%d Anfragen als gelesen markiert."
+#: includes/class-ewcf-admin.php:87 includes/class-ewcf-admin.php:310
+msgid "Deleted on"
+msgstr "Löschung am"
 
-#. %d: number of submissions
-#: includes/class-ewcf-admin.php:98
-msgid "%d submission marked as unread."
-msgid_plural "%d submissions marked as unread."
-msgstr[0] "%d Anfrage als ungelesen markiert."
-msgstr[1] "%d Anfragen als ungelesen markiert."
+#. %d: position of the file in the list
+#: includes/class-ewcf-admin.php:88 includes/class-ewcf-admin.php:314
+#: includes/class-ewcf-form.php:39 includes/class-ewcf-privacy.php:49
+#: includes/class-ewcf-view.php:211
+msgid "Email"
+msgstr "E-Mail"
+
+#. %d: position of the file in the list
+#: includes/class-ewcf-admin.php:89 includes/class-ewcf-admin.php:315
+#: includes/class-ewcf-form.php:40 includes/class-ewcf-privacy.php:50
+#: includes/class-ewcf-view.php:214
+msgid "Phone"
+msgstr "Telefon"
+
+#: includes/class-ewcf-admin.php:90
+msgid "Selection"
+msgstr "Auswahl"
+
+#: includes/class-ewcf-admin.php:91 includes/class-ewcf-admin.php:321
+#: includes/class-ewcf-settings.php:60
+msgid "Files"
+msgstr "Dateien"
 
 #: includes/class-ewcf-form.php:132
 msgid "(optional)"
@@ -982,30 +983,30 @@ msgstr[0] "Die Anfrage wird nach %d Tag automatisch gelöscht."
 msgstr[1] "Die Anfrage wird nach %d Tagen automatisch gelöscht."
 
 #. %s: date and time
-#: includes/class-ewcf-view.php:190
+#: includes/class-ewcf-view.php:195
 msgid "Received: %s"
 msgstr "Eingang: %s"
 
-#: includes/class-ewcf-view.php:194
+#: includes/class-ewcf-view.php:199
 msgid "Call"
 msgstr "Anrufen"
 
-#: includes/class-ewcf-view.php:197
+#: includes/class-ewcf-view.php:202
 msgid "Write email"
 msgstr "E-Mail schreiben"
 
 #. %d: number of files
-#: includes/class-ewcf-view.php:222
+#: includes/class-ewcf-view.php:227
 msgid "Files (%d)"
 msgstr "Dateien (%d)"
 
 #. %d: position of the photo
-#: includes/class-ewcf-view.php:232
+#: includes/class-ewcf-view.php:237
 msgid "Photo %d"
 msgstr "Foto %d"
 
 #. %s: date
-#: includes/class-ewcf-view.php:240
+#: includes/class-ewcf-view.php:245
 msgid ""
 "This request will be deleted automatically on %s. The link is meant for you "
 "only."
@@ -1013,30 +1014,30 @@ msgstr ""
 "Diese Anfrage wird am %s automatisch gelöscht. Der Link ist nur für Sie "
 "bestimmt."
 
-#: includes/class-ewcf-view.php:245
+#: includes/class-ewcf-view.php:250
 msgid "Original"
 msgstr "Original"
 
-#: includes/class-ewcf-view.php:245
+#: includes/class-ewcf-view.php:250
 msgid "Close"
 msgstr "Schließen"
 
-#: includes/class-ewcf-view.php:247
+#: includes/class-ewcf-view.php:252
 msgid "Back"
 msgstr "Zurück"
 
-#: includes/class-ewcf-view.php:247
+#: includes/class-ewcf-view.php:252
 msgid "Next"
 msgstr "Weiter"
 
-#: includes/class-ewcf-view.php:78
+#: includes/class-ewcf-view.php:83
 msgid "Not available"
 msgstr "Nicht verfügbar"
 
-#: includes/class-ewcf-view.php:79
+#: includes/class-ewcf-view.php:84
 msgid "Link invalid or expired"
 msgstr "Link ungültig oder abgelaufen"
 
-#: includes/class-ewcf-view.php:79
+#: includes/class-ewcf-view.php:84
 msgid "This request is no longer available."
 msgstr "Diese Anfrage ist nicht mehr verfügbar."

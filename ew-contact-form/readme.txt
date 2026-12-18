@@ -23,6 +23,7 @@ Shortcode: [ew_contact_form] (dark background) or [ew_contact_form theme="light"
 == Changelog ==
 
 = 1.7.0 =
+* Submission list: only Received, Name, Form and Deleted on are shown by default. Email, Phone, Selection, Files and every custom field can be switched on as columns under "Screen Options"
 * English is now the default language. The German (formal) translation is included and is used automatically for German locales (Settings > General > Site Language)
 * Generated form IDs now start with "form" instead of "formular"; existing IDs are unchanged
 * Date and time follow the WordPress date and time format settings
