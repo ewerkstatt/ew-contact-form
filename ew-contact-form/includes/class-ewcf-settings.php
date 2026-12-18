@@ -52,6 +52,7 @@ class EWCF_Settings {
 			'recipient'        => '',
 			'subject'          => __( 'New request via the website', 'ew-contact-form' ),
 			'success_message'  => __( 'Thank you, we have received your request. We will get back to you as soon as possible.', 'ew-contact-form' ),
+			'thank_you_url'    => '',
 			'message_hint'     => '',
 			'email_required'   => 1,
 			'phone_required'   => 0,
@@ -357,6 +358,24 @@ class EWCF_Settings {
 		return $out;
 	}
 
+	/** Thank-you URL: absolute http(s) URL, or a path on this site (stored as an absolute URL). */
+	private static function redirect_url( $value ) {
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+		$value = trim( $value );
+		if ( '' === $value ) {
+			return '';
+		}
+		if ( 0 === strpos( $value, '/' ) && 0 !== strpos( $value, '//' ) ) {
+			$value = home_url( $value );
+		}
+		if ( ! preg_match( '#^https?://#i', $value ) ) {
+			return '';
+		}
+		return (string) esc_url_raw( $value, array( 'http', 'https' ) );
+	}
+
 	private static function line( $value, $max, $fallback = '' ) {
 		$value = mb_substr( sanitize_text_field( is_string( $value ) ? $value : '' ), 0, $max );
 		return '' !== $value ? $value : $fallback;
@@ -382,6 +401,7 @@ class EWCF_Settings {
 			'recipient'        => isset( $f['recipient'] ) && is_string( $f['recipient'] ) ? sanitize_email( $f['recipient'] ) : '',
 			'subject'          => self::line( isset( $f['subject'] ) ? $f['subject'] : '', 150, $d['subject'] ),
 			'success_message'  => self::line( isset( $f['success_message'] ) ? $f['success_message'] : '', 300, $d['success_message'] ),
+			'thank_you_url'    => self::redirect_url( isset( $f['thank_you_url'] ) ? $f['thank_you_url'] : '' ),
 			'message_hint'     => self::line( isset( $f['message_hint'] ) ? $f['message_hint'] : '', 300 ),
 			'email_required'   => empty( $f['email_required'] ) ? 0 : 1,
 			'phone_required'   => empty( $f['phone_required'] ) ? 0 : 1,

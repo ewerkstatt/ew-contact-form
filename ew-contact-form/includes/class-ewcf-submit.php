@@ -324,6 +324,7 @@ class EWCF_Submit {
 			array(
 				'ok'      => true,
 				'message' => (string) $form['success_message'],
+				'redirect' => (string) $form['thank_you_url'],
 			),
 			200
 		);

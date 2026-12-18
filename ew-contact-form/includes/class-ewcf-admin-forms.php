@@ -275,6 +275,11 @@ class EWCF_Admin_Forms {
 						<td><input type="text" class="large-text" id="ewcf_success" name="<?php echo esc_attr( $base ); ?>[success_message]" value="<?php echo esc_attr( $f['success_message'] ); ?>" maxlength="300"></td>
 					</tr>
 					<tr>
+						<th><label for="ewcf_thankyou"><?php esc_html_e( 'Thank-you page (URL)', 'ew-contact-form' ); ?></label></th>
+						<td><input type="text" class="large-text" id="ewcf_thankyou" name="<?php echo esc_attr( $base ); ?>[thank_you_url]" value="<?php echo esc_attr( $f['thank_you_url'] ); ?>" maxlength="500" placeholder="https://example.com/thank-you/">
+						<p class="description"><?php esc_html_e( 'Optional. If set, visitors are redirected to this page after sending, instead of seeing the text above. A path such as /thank-you/ also works.', 'ew-contact-form' ); ?></p></td>
+					</tr>
+					<tr>
 						<th><label for="ewcf_msghint"><?php esc_html_e( 'Hint below the message', 'ew-contact-form' ); ?></label></th>
 						<td><input type="text" class="large-text" id="ewcf_msghint" name="<?php echo esc_attr( $base ); ?>[message_hint]" value="<?php echo esc_attr( $f['message_hint'] ); ?>" maxlength="300">
 						<p class="description"><?php esc_html_e( 'Optional. Empty = no hint.', 'ew-contact-form' ); ?></p></td>

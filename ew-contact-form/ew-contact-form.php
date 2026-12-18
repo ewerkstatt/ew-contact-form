@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       EW Contact Form
  * Description:       Contact form with multiple forms, custom fields and optional file upload. Stores submissions in the admin area and deletes them automatically after a configurable period. Shortcode: [ew_contact_form]
- * Version:           1.7.0
+ * Version:           1.8.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            E-Werkstatt e.U.
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EWCF_VERSION', '1.7.0' );
+define( 'EWCF_VERSION', '1.8.0' );
 define( 'EWCF_FILE', __FILE__ );
 define( 'EWCF_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EWCF_URL', plugin_dir_url( __FILE__ ) );

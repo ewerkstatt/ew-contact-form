@@ -3,7 +3,7 @@ Contributors: ewerkstatt
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPL-2.0-or-later
 
 Contact form with multiple forms, custom fields and optional file upload. Stores submissions in the admin area and deletes them after a configurable period.
@@ -21,6 +21,9 @@ Shortcode: [ew_contact_form] (dark background) or [ew_contact_form theme="light"
 * English by default, German (formal) translation included
 
 == Changelog ==
+
+= 1.8.0 =
+* Thank-you page: optionally redirect to a URL after sending instead of showing the text, set per form. The dataLayer event is pushed before the redirect
 
 = 1.7.0 =
 * Submission list: only Received, Name, Form and Deleted on are shown by default. Email, Phone, Selection, Files and every custom field can be switched on as columns under "Screen Options"

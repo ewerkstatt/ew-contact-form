@@ -6,6 +6,7 @@ WordPress plugin by E-Werkstatt e.U.: contact form with multiple forms, custom f
 
 - Shortcode `[ew_contact_form]` (dark background) and `[ew_contact_form theme="light"]`
 - **Multiple forms:** create, duplicate and delete them under "EW Contact Form → Forms"; each has its own recipient, subject, fields and upload. Embed with `[ew_contact_form id="…"]`. The form `default` cannot be deleted. Submissions of deleted forms are kept until the retention period expires
+- **Thank-you page:** optionally redirect to a URL after sending instead of showing the text (per form). The dataLayer event is pushed before the redirect
 - Fields: name, email and phone side by side, custom fields, message, files (optional), privacy notice without a checkbox
 - **Email and phone:** each required or optional, at least one way to contact is required
 - **Custom fields** per form: text input, checkboxes, radio buttons, dropdown with label, required yes/no, options (one per line) and order. They appear above the message and in the email, admin area, view page and privacy export. Extra field and choice field from version 1.4 and earlier are converted to custom fields on update. Width per field (full width, 3/4, 2/3, 1/2, 1/3, 1/4; always stacked on mobile). Up to 20 fields per form

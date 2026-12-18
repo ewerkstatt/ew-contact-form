@@ -23,7 +23,7 @@ msgid "%s (copy)"
 msgstr ""
 
 #: includes/class-ewcf-admin-forms.php:168
-#: includes/class-ewcf-admin-forms.php:345
+#: includes/class-ewcf-admin-forms.php:350
 msgid "New field"
 msgstr ""
 
@@ -47,7 +47,7 @@ msgid "Type"
 msgstr ""
 
 #: includes/class-ewcf-admin-forms.php:186
-#: includes/class-ewcf-admin-forms.php:368
+#: includes/class-ewcf-admin-forms.php:373
 msgid "Label"
 msgstr ""
 
@@ -129,43 +129,41 @@ msgid "Text after sending"
 msgstr ""
 
 #: includes/class-ewcf-admin-forms.php:278
-msgid "Hint below the message"
+msgid "Thank-you page (URL)"
 msgstr ""
 
 #: includes/class-ewcf-admin-forms.php:280
+msgid ""
+"Optional. If set, visitors are redirected to this page after sending, "
+"instead of seeing the text above. A path such as /thank-you/ also works."
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:283
+msgid "Hint below the message"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:285
 msgid "Optional. Empty = no hint."
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:284
+#: includes/class-ewcf-admin-forms.php:289
 msgid "Email and phone"
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:287
+#: includes/class-ewcf-admin-forms.php:292
 msgid "Required fields"
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:289
+#: includes/class-ewcf-admin-forms.php:294
 msgid "Email address is required"
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:290
+#: includes/class-ewcf-admin-forms.php:295
 msgid "Phone number is required"
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:291
-msgid "If both fields are optional, at least one of them must be filled in."
-msgstr ""
-
 #: includes/class-ewcf-admin-forms.php:296
-msgid "Custom fields"
-msgstr ""
-
-#: includes/class-ewcf-admin-forms.php:298
-msgid ""
-"They appear in this order above “Your message”. For checkboxes, radio "
-"buttons and dropdowns, enter one option per line. Fields without a label and"
-" choice fields without options are not saved. The width applies from a "
-"screen width of 600 px; below that all fields are stacked."
+msgid "If both fields are optional, at least one of them must be filled in."
 msgstr ""
 
 #: includes/class-ewcf-admin-forms.php:30 includes/class-ewcf-admin.php:135
@@ -175,51 +173,63 @@ msgstr ""
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:325
+#: includes/class-ewcf-admin-forms.php:301
+msgid "Custom fields"
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:303
+msgid ""
+"They appear in this order above “Your message”. For checkboxes, radio "
+"buttons and dropdowns, enter one option per line. Fields without a label and"
+" choice fields without options are not saved. The width applies from a "
+"screen width of 600 px; below that all fields are stacked."
+msgstr ""
+
+#: includes/class-ewcf-admin-forms.php:330
 msgid "Add field"
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:361
+#: includes/class-ewcf-admin-forms.php:366
 msgid "File upload"
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:365
+#: includes/class-ewcf-admin-forms.php:370
 msgid "Enable file upload in the form"
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:372
+#: includes/class-ewcf-admin-forms.php:377
 msgid "Max. size per file (MB)"
 msgstr ""
 
 #. %s: size limit of the server, e.g. "8 MB"
-#: includes/class-ewcf-admin-forms.php:378
+#: includes/class-ewcf-admin-forms.php:383
 msgid ""
 "The server limits uploads to %s per file. Higher values have no effect."
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:381
+#: includes/class-ewcf-admin-forms.php:386
 msgid "The server limit could not be determined."
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:386
+#: includes/class-ewcf-admin-forms.php:391
 msgid "Max. number of files"
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:390
+#: includes/class-ewcf-admin-forms.php:395
 msgid "Allowed formats"
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:395
+#: includes/class-ewcf-admin-forms.php:400
 msgid ""
 "Images are re-encoded, which removes location data (EXIF). PDFs are stored "
 "unchanged."
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:399
+#: includes/class-ewcf-admin-forms.php:404
 msgid "Hint below the upload"
 msgstr ""
 
-#: includes/class-ewcf-admin-forms.php:401
+#: includes/class-ewcf-admin-forms.php:406
 msgid "Empty = automatic (formats, size, number)."
 msgstr ""
 
@@ -245,7 +255,7 @@ msgid "Recipient"
 msgstr ""
 
 #: includes/class-ewcf-admin-forms.php:58
-#: includes/class-ewcf-admin-forms.php:364
+#: includes/class-ewcf-admin-forms.php:369
 msgid "Upload"
 msgstr ""
 
@@ -522,7 +532,7 @@ msgid "Selection"
 msgstr ""
 
 #: includes/class-ewcf-admin.php:91 includes/class-ewcf-admin.php:321
-#: includes/class-ewcf-settings.php:60
+#: includes/class-ewcf-settings.php:61
 msgid "Files"
 msgstr ""
 
@@ -693,31 +703,31 @@ msgid ""
 "browser information) is transmitted to Cloudflare."
 msgstr ""
 
-#: includes/class-ewcf-settings.php:189
+#: includes/class-ewcf-settings.php:190
 msgid "Text input"
 msgstr ""
 
-#: includes/class-ewcf-settings.php:190
+#: includes/class-ewcf-settings.php:191
 msgid "Checkboxes"
 msgstr ""
 
-#: includes/class-ewcf-settings.php:191
+#: includes/class-ewcf-settings.php:192
 msgid "Radio buttons"
 msgstr ""
 
-#: includes/class-ewcf-settings.php:192
+#: includes/class-ewcf-settings.php:193
 msgid "Dropdown"
 msgstr ""
 
-#: includes/class-ewcf-settings.php:199
+#: includes/class-ewcf-settings.php:200
 msgid "Full width"
 msgstr ""
 
-#: includes/class-ewcf-settings.php:236
+#: includes/class-ewcf-settings.php:237
 msgid "Subject"
 msgstr ""
 
-#: includes/class-ewcf-settings.php:247
+#: includes/class-ewcf-settings.php:248
 msgid "Your request"
 msgstr ""
 
@@ -731,7 +741,7 @@ msgid ""
 " possible."
 msgstr ""
 
-#: includes/class-ewcf-settings.php:89
+#: includes/class-ewcf-settings.php:90
 msgid "Default"
 msgstr ""
 
@@ -802,99 +812,99 @@ msgid "Your request could not be saved. Please try again later."
 msgstr ""
 
 #. %d: maximum number of files
-#: includes/class-ewcf-submit.php:388
+#: includes/class-ewcf-submit.php:389
 msgid "Please upload one file at most."
 msgid_plural "Please upload no more than %d files."
 msgstr[0] ""
 msgstr[1] ""
 
 #. %d: maximum size per file in MB
-#: includes/class-ewcf-submit.php:406
+#: includes/class-ewcf-submit.php:407
 msgid "A file is too large (maximum %d MB per file)."
 msgstr ""
 
-#: includes/class-ewcf-submit.php:412
+#: includes/class-ewcf-submit.php:413
 msgid "A file could not be uploaded. Please try again."
 msgstr ""
 
-#: includes/class-ewcf-submit.php:418
+#: includes/class-ewcf-submit.php:419
 msgid "Invalid upload."
 msgstr ""
 
 #. %s: allowed formats such as "JPG, PNG"
-#: includes/class-ewcf-submit.php:434
+#: includes/class-ewcf-submit.php:435
 msgid "Only files in the following formats are allowed: %s."
 msgstr ""
 
-#: includes/class-ewcf-submit.php:442
+#: includes/class-ewcf-submit.php:443
 msgid "A file is not a valid image."
 msgstr ""
 
-#: includes/class-ewcf-submit.php:445
+#: includes/class-ewcf-submit.php:446
 msgid "An image has too high a resolution. Please reduce its size."
 msgstr ""
 
-#: includes/class-ewcf-submit.php:451
+#: includes/class-ewcf-submit.php:452
 msgid "A file is not a valid PDF."
 msgstr ""
 
-#: includes/class-ewcf-submit.php:460
+#: includes/class-ewcf-submit.php:461
 msgid "An image could not be processed. Please try another image or format."
 msgstr ""
 
-#: includes/class-ewcf-submit.php:480
+#: includes/class-ewcf-submit.php:481
 msgid "A file could not be saved."
 msgstr ""
 
-#: includes/class-ewcf-submit.php:495
+#: includes/class-ewcf-submit.php:496
 msgid "[Sent again]"
 msgstr ""
 
 #. %s: host name of the website
-#: includes/class-ewcf-submit.php:500
+#: includes/class-ewcf-submit.php:501
 msgid "New request via the form on %s"
 msgstr ""
 
 #. %s: name of the sender
-#: includes/class-ewcf-submit.php:503
+#: includes/class-ewcf-submit.php:504
 msgid "Name: %s"
 msgstr ""
 
 #. %s: email address of the sender
-#: includes/class-ewcf-submit.php:505
+#: includes/class-ewcf-submit.php:506
 msgid "Email: %s"
 msgstr ""
 
 #. %s: phone number of the sender
-#: includes/class-ewcf-submit.php:507
+#: includes/class-ewcf-submit.php:508
 msgid "Phone: %s"
 msgstr ""
 
 #. %s: name of the form
-#: includes/class-ewcf-submit.php:511
+#: includes/class-ewcf-submit.php:512
 msgid "Form: %s"
 msgstr ""
 
 #. %d: number of uploaded files
-#: includes/class-ewcf-submit.php:518
+#: includes/class-ewcf-submit.php:519
 msgid "Files: %d"
 msgstr ""
 
-#: includes/class-ewcf-submit.php:524
+#: includes/class-ewcf-submit.php:525
 msgid "Message:"
 msgstr ""
 
-#: includes/class-ewcf-submit.php:527
+#: includes/class-ewcf-submit.php:528
 msgid ""
 "View the request with all files (no login needed, also on a smartphone):"
 msgstr ""
 
-#: includes/class-ewcf-submit.php:530
+#: includes/class-ewcf-submit.php:531
 msgid "In the WordPress admin area (login required):"
 msgstr ""
 
 #. %d: number of days
-#: includes/class-ewcf-submit.php:535
+#: includes/class-ewcf-submit.php:536
 msgid "The request is deleted automatically after %d day."
 msgid_plural "The request is deleted automatically after %d days."
 msgstr[0] ""

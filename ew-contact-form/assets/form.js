@@ -41,7 +41,7 @@
 	function trackSubmit(cfg, info) {
 		var email = normEmail(info.email);
 		var phone = normPhone(info.phone);
-		Promise.all([email ? sha256(email) : '', phone ? sha256(phone) : '']).then(function (h) {
+		return Promise.all([email ? sha256(email) : '', phone ? sha256(phone) : '']).then(function (h) {
 			var payload = {
 				event: 'ewcf_form_submit',
 				ewcf_form: cfg.formId,
@@ -300,6 +300,17 @@
 				return r.json().then(function (d) { return { ok: r.ok && d.ok, d: d }; });
 			}).then(function (res) {
 				if (res.ok) {
+					var target = res.d.redirect || '';
+					if (target) {
+						// Thank-you page: push the tracking event first, then leave (with a safety timeout).
+						form.querySelectorAll('button, input, textarea, select').forEach(function (el) { el.disabled = true; });
+						say(res.d.message || '', false);
+						var left = false;
+						var go = function () { if (!left) { left = true; window.location.assign(target); } };
+						setTimeout(go, 1500);
+						trackSubmit(cfg, tracking).then(function () { setTimeout(go, 300); }, go);
+						return;
+					}
 					showDone(res.d.message, tracking);
 					trackSubmit(cfg, tracking);
 				} else {
