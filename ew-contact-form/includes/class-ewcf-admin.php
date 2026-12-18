@@ -137,7 +137,7 @@ class EWCF_Admin {
 							<td><?php echo esc_html( EWCF_Settings::title( $r['form_id'] ) ); ?></td>
 						<?php endif; ?>
 						<td><?php echo esc_html( $r['email'] ); ?></td>
-						<td><?php echo esc_html( $r['items'] ); ?></td>
+						<td><?php echo esc_html( EWCF_Storage::choice_summary( $r ) ); ?></td>
 						<td><?php echo esc_html( count( $files ) ); ?></td>
 						<td><?php echo esc_html( self::fmt( EWCF_Storage::expires_at( $r['created_at'] ), true ) ); ?></td>
 					</tr>
@@ -194,12 +194,9 @@ class EWCF_Admin {
 				<tr><th>Name</th><td><?php echo esc_html( $row['name'] ); ?></td></tr>
 				<tr><th>E-Mail</th><td><?php echo '' !== $row['email'] ? '<a href="' . esc_url( EWCF_View::mailto( $row['email'] ) ) . '">' . esc_html( $row['email'] ) . '</a>' : '–'; ?></td></tr>
 				<tr><th>Telefon</th><td><?php echo '' !== $row['phone'] ? '<a href="tel:' . esc_attr( preg_replace( '/[^0-9+]/', '', $row['phone'] ) ) . '">' . esc_html( $row['phone'] ) . '</a>' : '–'; ?></td></tr>
-				<?php if ( '' !== $row['line_label'] ) : ?>
-					<tr><th><?php echo esc_html( $row['line_label'] ); ?></th><td><?php echo '' !== $row['line_value'] ? esc_html( $row['line_value'] ) : '–'; ?></td></tr>
-				<?php endif; ?>
-				<?php if ( '' !== $row['items_label'] ) : ?>
-					<tr><th><?php echo esc_html( $row['items_label'] ); ?></th><td><?php echo '' !== $row['items'] ? esc_html( $row['items'] ) : '–'; ?></td></tr>
-				<?php endif; ?>
+				<?php foreach ( EWCF_Storage::fields_of_row( $row ) as $fd ) : ?>
+					<tr><th><?php echo esc_html( $fd['label'] ); ?></th><td><?php echo '' !== $fd['value'] ? esc_html( $fd['value'] ) : '–'; ?></td></tr>
+				<?php endforeach; ?>
 				<tr><th>Nachricht</th><td><?php echo nl2br( esc_html( $row['message'] ) ); ?></td></tr>
 				<?php if ( $files ) : ?>
 					<tr><th>Dateien</th><td>

@@ -35,24 +35,32 @@
 @media (max-width: 600px) { .ewcf__row { grid-template-columns: 1fr; } }
 
 .ewcf__field { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ewcf__fields { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; }
+.ewcf__fields > .ewcf__field { grid-column: span 12; }
+.ewcf__fields > .ewcf__w-75 { grid-column: span 9; }
+.ewcf__fields > .ewcf__w-66 { grid-column: span 8; }
+.ewcf__fields > .ewcf__w-50 { grid-column: span 6; }
+.ewcf__fields > .ewcf__w-33 { grid-column: span 4; }
+.ewcf__fields > .ewcf__w-25 { grid-column: span 3; }
+@media (max-width: 600px) { .ewcf__fields > .ewcf__field { grid-column: span 12; } }
 .ewcf label, .ewcf legend, .ewcf .ewcf__label {
 	display: block; padding: 0; margin: 0 0 8px;
 	font-weight: 700; font-size: 16px; color: var(--ewcf-text);
 }
 .ewcf__opt { font-weight: 400; color: var(--ewcf-muted); }
 
-.ewcf input[type=text], .ewcf input[type=email], .ewcf input[type=tel], .ewcf textarea {
+.ewcf input[type=text], .ewcf input[type=email], .ewcf input[type=tel], .ewcf textarea, .ewcf select {
 	width: 100%; min-height: 50px; padding: 0 14px;
 	font: inherit; color: var(--ewcf-field-text); background: var(--ewcf-field-bg);
 	border: 1px solid var(--ewcf-field-border); border-radius: var(--ewcf-radius);
 	transition: border-color .15s, box-shadow .15s;
 }
 .ewcf textarea { padding: 14px; min-height: 150px; resize: vertical; }
-.ewcf input:focus-visible, .ewcf textarea:focus-visible {
+.ewcf input:focus-visible, .ewcf textarea:focus-visible, .ewcf select:focus-visible {
 	outline: 0; border-color: var(--ewcf-accent);
 	box-shadow: 0 0 0 3px rgba(106, 86, 63, .45);
 }
-.ewcf input:user-invalid, .ewcf textarea:user-invalid { border-color: #c0392b; }
+.ewcf input:user-invalid, .ewcf textarea:user-invalid, .ewcf select:user-invalid { border-color: #c0392b; }
 
 .ewcf__hint { margin: 8px 0 0; font-size: 14px; color: var(--ewcf-muted); }
 

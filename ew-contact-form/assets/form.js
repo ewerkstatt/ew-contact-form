@@ -48,9 +48,12 @@
 				ewcf_event_id: uid(),
 				ewcf_file_count: info.files.length
 			};
-			if (cfg.items && cfg.items.enabled) {
-				payload.ewcf_items = info.items;
-				payload.ewcf_items_field = cfg.items.field;
+			// Erstes Auswahlfeld (Checkbox, Radio, Dropdown) bleibt als ewcf_items im dataLayer.
+			var choice = null;
+			(cfg.fields || []).forEach(function (fd) { if (!choice && fd.type !== 'text') { choice = fd; } });
+			if (choice) {
+				payload.ewcf_items = info.fieldValues[choice.key] || '';
+				payload.ewcf_items_field = choice.key;
 			}
 			var ud = {};
 			if (h[0]) { ud.sha256_email_address = h[0]; }
@@ -100,8 +103,8 @@
 		}
 		fetchToken();
 
-		/* ---- Auswahlfeld: Einzelauswahl lässt sich per Klick wieder abwählen ---- */
-		Array.prototype.forEach.call(root.querySelectorAll('input[type=radio][data-ewcf-item]'), function (r) {
+		/* ---- Optionale Radio-Buttons lassen sich per Klick wieder abwählen ---- */
+		Array.prototype.forEach.call(root.querySelectorAll('input[type=radio][data-ewcf-deselect]'), function (r) {
 			var was = false;
 			['mousedown', 'touchstart'].forEach(function (ev) {
 				r.addEventListener(ev, function () { was = r.checked; }, { passive: true });
@@ -192,8 +195,7 @@
 				['E-Mail', info.email],
 				['Telefon', info.phone]
 			];
-			if (cfg.line && cfg.line.enabled) { rows.push([cfg.line.label, info.line]); }
-			if (cfg.items && cfg.items.enabled) { rows.push([cfg.items.label, info.items]); }
+			(cfg.fields || []).forEach(function (fd) { rows.push([fd.label, info.fieldValues[fd.key]]); });
 			rows.push(['Nachricht', info.message]);
 			rows.forEach(function (row) {
 				if (!row[1]) { return; }
@@ -229,6 +231,23 @@
 			done.focus();
 		}
 
+		// Werte der eigenen Felder je Feldname (Mehrfachauswahl mit Komma verbunden).
+		function readFields() {
+			var out = {};
+			(cfg.fields || []).forEach(function (fd) {
+				var vals = [];
+				Array.prototype.forEach.call(form.querySelectorAll('[data-ewcf-field="' + fd.key + '"]'), function (el) {
+					if (el.type === 'checkbox' || el.type === 'radio') {
+						if (el.checked) { vals.push(el.value); }
+					} else if (el.value.trim() !== '') {
+						vals.push(el.value.trim());
+					}
+				});
+				out[fd.key] = vals.join(', ');
+			});
+			return out;
+		}
+
 		function setBusy(b) {
 			btn.disabled = b;
 			root.classList.toggle('is-busy', b);
@@ -241,6 +260,13 @@
 				form.reportValidity();
 				return;
 			}
+			var fieldValues = readFields();
+			// Checkboxen kennen kein natives "required".
+			var missing = (cfg.fields || []).filter(function (fd) { return fd.type === 'checkbox' && fd.required && !fieldValues[fd.key]; })[0];
+			if (missing) {
+				say('Bitte wählen Sie bei „' + missing.label + '“ mindestens eine Möglichkeit aus.', true);
+				return;
+			}
 			say('');
 			setBusy(true);
 			// Werte vor dem Ausblenden des Formulars sichern.
@@ -249,9 +275,8 @@
 				message: form.elements.message.value.trim(),
 				email: form.elements.email.value,
 				phone: form.elements.phone.value,
-				line: form.elements.line ? form.elements.line.value.trim() : '',
 				files: files.slice(),
-				items: Array.prototype.map.call(form.querySelectorAll('[data-ewcf-item]:checked'), function (c) { return c.value; }).join(', ')
+				fieldValues: fieldValues
 			};
 
 			var ready = token ? Promise.resolve() : fetchToken();

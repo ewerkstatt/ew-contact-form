@@ -155,6 +155,37 @@ class EWCF_Admin_Forms {
 		exit;
 	}
 
+	/** Eine Zeile im Editor für eigene Felder (auch als Vorlage mit Platzhalter __I__). */
+	private static function field_row( $base, $i, array $fd ) {
+		$fd   = array_merge( array( 'key' => '', 'label' => '', 'type' => 'text', 'required' => 0, 'width' => '100', 'options' => array() ), $fd );
+		$name = $base . '[fields][' . $i . ']';
+		?>
+		<div class="ewcf-fld" style="border:1px solid #c3c4c7;background:#fff;padding:12px;margin:0 0 10px;max-width:760px">
+			<p style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+				<select class="ewcf-type" name="<?php echo esc_attr( $name ); ?>[type]" aria-label="Typ">
+					<?php foreach ( EWCF_Settings::field_types() as $type => $label ) : ?>
+						<option value="<?php echo esc_attr( $type ); ?>" <?php selected( $fd['type'], $type ); ?>><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<input type="text" class="regular-text" name="<?php echo esc_attr( $name ); ?>[label]" value="<?php echo esc_attr( $fd['label'] ); ?>" maxlength="80" placeholder="Bezeichnung" aria-label="Bezeichnung">
+				<select name="<?php echo esc_attr( $name ); ?>[width]" aria-label="Breite">
+					<?php foreach ( EWCF_Settings::field_widths() as $w => $label ) : ?>
+						<option value="<?php echo esc_attr( $w ); ?>" <?php selected( (string) $fd['width'], (string) $w ); ?>><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[required]" value="1" <?php checked( ! empty( $fd['required'] ) ); ?>> Pflicht</label>
+				<span style="margin-left:auto">
+					<button type="button" class="button button-small ewcf-up" aria-label="Nach oben">&uarr;</button>
+					<button type="button" class="button button-small ewcf-down" aria-label="Nach unten">&darr;</button>
+					<button type="button" class="button button-small button-link-delete ewcf-del">Entfernen</button>
+				</span>
+			</p>
+			<p class="ewcf-opt" style="margin:0 0 8px"><textarea class="large-text code" rows="4" name="<?php echo esc_attr( $name ); ?>[options]" placeholder="Eine Möglichkeit pro Zeile" aria-label="Möglichkeiten"><?php echo esc_textarea( implode( "\n", (array) $fd['options'] ) ); ?></textarea></p>
+			<p style="margin:0"><label>Feldname <input type="text" class="regular-text" name="<?php echo esc_attr( $name ); ?>[name]" value="<?php echo esc_attr( $fd['key'] ); ?>" maxlength="40" placeholder="automatisch"></label></p>
+		</div>
+		<?php
+	}
+
 	/* ---------------------------------------------------------------
 	 * Einstellungen eines Formulars
 	 * ------------------------------------------------------------- */
@@ -165,6 +196,7 @@ class EWCF_Admin_Forms {
 		$limit = EWCF_Settings::server_limit();
 		$all   = EWCF_Settings::formats();
 		$on    = EWCF_Settings::upload_formats( $f );
+		$flds  = EWCF_Settings::fields( $f );
 		$done  = isset( $_GET['done'] ) ? sanitize_key( wp_unslash( $_GET['done'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		?>
 		<div class="wrap">
@@ -220,49 +252,41 @@ class EWCF_Admin_Forms {
 					</tr>
 				</table>
 
-				<h2 class="title">Zusatzfeld (Textzeile)</h2>
-				<table class="form-table" role="presentation">
-					<tr>
-						<th>Feld</th>
-						<td><label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[line_enabled]" value="1" <?php checked( ! empty( $f['line_enabled'] ) ); ?>> Zusatzfeld unter E-Mail und Telefon anzeigen</label></td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_line_label">Bezeichnung</label></th>
-						<td><input type="text" class="regular-text" id="ewcf_line_label" name="<?php echo esc_attr( $base ); ?>[line_label]" value="<?php echo esc_attr( $f['line_label'] ); ?>" maxlength="80">
-						<p class="description">z. B. „Betreff“.</p></td>
-					</tr>
-					<tr>
-						<th>Pflichtfeld</th>
-						<td><label><input type="checkbox" name="<?php echo esc_attr( $base ); ?>[line_required]" value="1" <?php checked( ! empty( $f['line_required'] ) ); ?>> Das Feld muss ausgefüllt werden</label></td>
-					</tr>
-				</table>
-
-				<h2 class="title">Auswahlfeld</h2>
-				<table class="form-table" role="presentation">
-					<tr>
-						<th><label for="ewcf_items_label">Bezeichnung</label></th>
-						<td><input type="text" class="regular-text" id="ewcf_items_label" name="<?php echo esc_attr( $base ); ?>[items_label]" value="<?php echo esc_attr( $f['items_label'] ); ?>" maxlength="80">
-						<p class="description">Wird über den Auswahlmöglichkeiten angezeigt und in der Mail und im Backend verwendet.</p></td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_items_name">Feldname</label></th>
-						<td><input type="text" class="regular-text" id="ewcf_items_name" name="<?php echo esc_attr( $base ); ?>[items_name]" value="<?php echo esc_attr( $f['items_name'] ); ?>" maxlength="40" placeholder="<?php echo esc_attr( EWCF_Settings::items_field( array_merge( $f, array( 'items_name' => '' ) ) ) ); ?>">
-						<p class="description">Technischer Name, nur Kleinbuchstaben, Ziffern und Unterstrich. Leer = automatisch aus der Bezeichnung (siehe Platzhalter). Aktuell wirksam: <code><?php echo esc_html( EWCF_Settings::items_field( $f ) ); ?></code></p></td>
-					</tr>
-					<tr>
-						<th><label for="ewcf_items_list">Auswahlmöglichkeiten</label></th>
-						<td><textarea class="large-text code" rows="8" id="ewcf_items_list" name="<?php echo esc_attr( $base ); ?>[items_list]"><?php echo esc_textarea( $f['items_list'] ); ?></textarea>
-						<p class="description">Eine Möglichkeit pro Zeile, höchstens <?php echo esc_html( EWCF_Settings::MAX_ITEMS ); ?>. <strong>Leer = Feld wird nicht angezeigt.</strong></p></td>
-					</tr>
-					<tr>
-						<th>Auswahl</th>
-						<td>
-							<label><input type="radio" name="<?php echo esc_attr( $base ); ?>[items_mode]" value="multiple" <?php checked( $f['items_mode'], 'multiple' ); ?>> Mehrfachauswahl</label><br>
-							<label><input type="radio" name="<?php echo esc_attr( $base ); ?>[items_mode]" value="single" <?php checked( $f['items_mode'], 'single' ); ?>> Einfachauswahl</label>
-							<p class="description">Das Feld ist immer optional.</p>
-						</td>
-					</tr>
-				</table>
+				<h2 class="title">Eigene Felder</h2>
+				<p class="description" style="max-width:760px">Erscheinen in dieser Reihenfolge über „Ihre Nachricht“. Bei Checkboxen, Radio-Buttons und Dropdown steht eine Möglichkeit pro Zeile. Felder ohne Bezeichnung und Auswahlfelder ohne Möglichkeiten werden nicht gespeichert. Die Breite gilt ab 600 px Bildschirmbreite, darunter stehen alle Felder untereinander. Der Feldname ist der technische Name (Kleinbuchstaben, Ziffern, Unterstrich), leer = automatisch.</p>
+				<div id="ewcf-fields" style="margin-top:12px">
+					<?php foreach ( $flds as $i => $fd ) : ?>
+						<?php self::field_row( $base, (string) $i, $fd ); ?>
+					<?php endforeach; ?>
+				</div>
+				<p><button type="button" class="button" id="ewcf-add">Feld hinzufügen</button></p>
+				<template id="ewcf-tpl"><?php self::field_row( $base, '__I__', array() ); ?></template>
+				<script>
+				(function () {
+					var box = document.getElementById('ewcf-fields'), tpl = document.getElementById('ewcf-tpl'), n = 0;
+					function sync(row) {
+						row.querySelector('.ewcf-opt').style.display = row.querySelector('.ewcf-type').value === 'text' ? 'none' : '';
+					}
+					Array.prototype.forEach.call(box.children, sync);
+					document.getElementById('ewcf-add').addEventListener('click', function () {
+						var d = document.createElement('div');
+						d.innerHTML = tpl.innerHTML.replace(/__I__/g, 'n' + (n++));
+						box.appendChild(d.firstElementChild);
+						sync(box.lastElementChild);
+						box.lastElementChild.querySelector('input[type=text]').focus();
+					});
+					box.addEventListener('change', function (e) {
+						if (e.target.classList.contains('ewcf-type')) { sync(e.target.closest('.ewcf-fld')); }
+					});
+					box.addEventListener('click', function (e) {
+						var b = e.target.closest('button'), row = e.target.closest('.ewcf-fld');
+						if (!b || !row) { return; }
+						if (b.classList.contains('ewcf-del')) { row.remove(); }
+						if (b.classList.contains('ewcf-up') && row.previousElementSibling) { box.insertBefore(row, row.previousElementSibling); }
+						if (b.classList.contains('ewcf-down') && row.nextElementSibling) { box.insertBefore(row.nextElementSibling, row); }
+					});
+				})();
+				</script>
 
 				<h2 class="title">Datei-Upload</h2>
 				<table class="form-table" role="presentation">

@@ -47,12 +47,8 @@ class EWCF_Form {
 
 		$email_req = ! empty( $form['email_required'] );
 		$phone_req = ! empty( $form['phone_required'] );
-		$line_on   = ! empty( $form['line_enabled'] );
-		$line_req  = $line_on && ! empty( $form['line_required'] );
-		$items_on  = EWCF_Settings::items_enabled( $form );
+		$fields    = EWCF_Settings::fields( $form );
 		$upload_on = EWCF_Settings::upload_enabled( $form );
-		$field     = EWCF_Settings::items_field( $form );
-		$single    = 'single' === $form['items_mode'];
 		$max_files = EWCF_Settings::upload_max_files( $form );
 		$max_bytes = EWCF_Settings::upload_max_bytes( $form );
 		$formats   = EWCF_Settings::upload_format_label( $form );
@@ -68,14 +64,16 @@ class EWCF_Form {
 			'tokenUrl'  => esc_url_raw( rest_url( EWCF_Submit::NS . '/token' ) ),
 			'submitUrl' => esc_url_raw( rest_url( EWCF_Submit::NS . '/submit' ) ),
 			'formId'    => $form_id,
-			'line'      => array(
-				'enabled' => $line_on,
-				'label'   => (string) $form['line_label'],
-			),
-			'items'     => array(
-				'enabled' => $items_on,
-				'label'   => (string) $form['items_label'],
-				'field'   => $field,
+			'fields'    => array_map(
+				static function ( $fd ) {
+					return array(
+						'key'      => $fd['key'],
+						'label'    => $fd['label'],
+						'type'     => $fd['type'],
+						'required' => ! empty( $fd['required'] ),
+					);
+				},
+				$fields
 			),
 			'upload'    => array(
 				'enabled'  => $upload_on,
@@ -119,26 +117,46 @@ class EWCF_Form {
 					</div>
 				</div>
 
-				<?php if ( $line_on ) : ?>
-					<div class="ewcf__field">
-						<label for="<?php echo esc_attr( $uid ); ?>-line"><?php echo esc_html( $form['line_label'] ); ?> <?php echo $line_req ? '<span aria-hidden="true">*</span>' : '<span class="ewcf__opt">(optional)</span>'; ?></label>
-						<input type="text" id="<?php echo esc_attr( $uid ); ?>-line" name="line" maxlength="190"<?php echo $line_req ? ' required' : ''; ?>>
-					</div>
-				<?php endif; ?>
-
-				<?php if ( $items_on ) : ?>
-					<fieldset class="ewcf__field ewcf__chips">
-						<legend><?php echo esc_html( $form['items_label'] ); ?></legend>
-						<div class="ewcf__chiplist">
-							<?php foreach ( EWCF_Settings::items( $form ) as $item ) : ?>
-								<label class="ewcf__chip">
-									<input type="<?php echo $single ? 'radio' : 'checkbox'; ?>" name="<?php echo esc_attr( $field . ( $single ? '' : '[]' ) ); ?>" value="<?php echo esc_attr( $item ); ?>" data-ewcf-item>
-									<span><?php echo esc_html( $item ); ?></span>
-								</label>
-							<?php endforeach; ?>
+				<?php if ( $fields ) : ?><div class="ewcf__fields"><?php endif; ?>
+				<?php foreach ( $fields as $n => $fd ) : ?>
+					<?php
+					$fid  = $uid . '-f' . (int) $n;
+					$req  = ! empty( $fd['required'] );
+					$mark = $req ? '<span aria-hidden="true">*</span>' : '<span class="ewcf__opt">(optional)</span>';
+					$name = 'ewcf_f[' . $fd['key'] . ']';
+					$wcls = ' ewcf__w-' . ( isset( $fd['width'] ) && isset( EWCF_Settings::field_widths()[ $fd['width'] ] ) ? $fd['width'] : '100' );
+					?>
+					<?php if ( 'text' === $fd['type'] ) : ?>
+						<div class="ewcf__field<?php echo esc_attr( $wcls ); ?>">
+							<label for="<?php echo esc_attr( $fid ); ?>"><?php echo esc_html( $fd['label'] ); ?> <?php echo $mark; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
+							<input type="text" id="<?php echo esc_attr( $fid ); ?>" name="<?php echo esc_attr( $name ); ?>" maxlength="190" data-ewcf-field="<?php echo esc_attr( $fd['key'] ); ?>"<?php echo $req ? ' required' : ''; ?>>
 						</div>
-					</fieldset>
-				<?php endif; ?>
+					<?php elseif ( 'select' === $fd['type'] ) : ?>
+						<div class="ewcf__field<?php echo esc_attr( $wcls ); ?>">
+							<label for="<?php echo esc_attr( $fid ); ?>"><?php echo esc_html( $fd['label'] ); ?> <?php echo $mark; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
+							<select id="<?php echo esc_attr( $fid ); ?>" name="<?php echo esc_attr( $name ); ?>" data-ewcf-field="<?php echo esc_attr( $fd['key'] ); ?>"<?php echo $req ? ' required' : ''; ?>>
+								<option value="">Bitte wählen</option>
+								<?php foreach ( $fd['options'] as $opt ) : ?>
+									<option value="<?php echo esc_attr( $opt ); ?>"><?php echo esc_html( $opt ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+					<?php else : ?>
+						<?php $multi = 'checkbox' === $fd['type']; ?>
+						<fieldset class="ewcf__field ewcf__chips<?php echo esc_attr( $wcls ); ?>">
+							<legend><?php echo esc_html( $fd['label'] ); ?> <?php echo $mark; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></legend>
+							<div class="ewcf__chiplist">
+								<?php foreach ( $fd['options'] as $opt ) : ?>
+									<label class="ewcf__chip">
+										<input type="<?php echo $multi ? 'checkbox' : 'radio'; ?>" name="<?php echo esc_attr( $name . ( $multi ? '[]' : '' ) ); ?>" value="<?php echo esc_attr( $opt ); ?>" data-ewcf-field="<?php echo esc_attr( $fd['key'] ); ?>"<?php echo ( ! $multi && $req ) ? ' required' : ''; ?><?php echo ( ! $multi && ! $req ) ? ' data-ewcf-deselect' : ''; ?>>
+										<span><?php echo esc_html( $opt ); ?></span>
+									</label>
+								<?php endforeach; ?>
+							</div>
+						</fieldset>
+					<?php endif; ?>
+				<?php endforeach; ?>
+				<?php if ( $fields ) : ?></div><?php endif; ?>
 
 				<div class="ewcf__field">
 					<label for="<?php echo esc_attr( $uid ); ?>-msg">Ihre Nachricht <span aria-hidden="true">*</span></label>

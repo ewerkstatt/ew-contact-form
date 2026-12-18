@@ -209,14 +209,6 @@ class EWCF_Submit {
 		$phone   = isset( $p['phone'] ) ? self::clean_line( $p['phone'], 40 ) : '';
 		$message = isset( $p['message'] ) ? self::clean_text( $p['message'], 5000 ) : '';
 
-		// Zusatzfeld (Textzeile, optional aktivierbar, optional Pflicht).
-		$line_label = '';
-		$line_value = '';
-		if ( ! empty( $form['line_enabled'] ) ) {
-			$line_label = (string) $form['line_label'];
-			$line_value = isset( $p['line'] ) ? self::clean_line( $p['line'], 190 ) : '';
-		}
-
 		$errors = array();
 		if ( mb_strlen( $name ) < 2 ) {
 			$errors[] = 'Bitte geben Sie Ihren Namen an.';
@@ -238,33 +230,36 @@ class EWCF_Submit {
 		if ( '' !== $phone && 1 !== preg_match( '/^[0-9+()\/\-.\s]{5,40}$/', $phone ) ) {
 			$errors[] = 'Die Telefonnummer enthält ungültige Zeichen.';
 		}
-		if ( '' !== $line_label && ! empty( $form['line_required'] ) && '' === $line_value ) {
-			$errors[] = sprintf( 'Bitte füllen Sie das Feld „%s“ aus.', $line_label );
-		}
 		if ( mb_strlen( $message ) < 10 ) {
 			$errors[] = 'Bitte beschreiben Sie Ihr Anliegen in einigen Worten.';
 		}
 
-		// Auswahlfeld (optional): nur Werte aus der Liste der Einstellungen.
-		$items       = array();
-		$items_field = '';
-		$items_label = '';
-		if ( EWCF_Settings::items_enabled( $form ) ) {
-			$items_field = EWCF_Settings::items_field( $form );
-			$items_label = (string) $form['items_label'];
-			$whitelist   = EWCF_Settings::items( $form );
-			if ( isset( $p[ $items_field ] ) ) {
-				$raw = is_array( $p[ $items_field ] ) ? $p[ $items_field ] : array( $p[ $items_field ] );
-				foreach ( $raw as $o ) {
-					$o = is_string( $o ) ? $o : '';
-					if ( in_array( $o, $whitelist, true ) ) {
-						$items[ $o ] = $o;
+		// Eigene Felder: Werte kommen als ewcf_f[key] bzw. ewcf_f[key][]. Auswahl nur aus den Möglichkeiten der Einstellungen.
+		$extra  = array();
+		$posted = ( isset( $p['ewcf_f'] ) && is_array( $p['ewcf_f'] ) ) ? $p['ewcf_f'] : array();
+		foreach ( EWCF_Settings::fields( $form ) as $fd ) {
+			$raw   = isset( $posted[ $fd['key'] ] ) ? $posted[ $fd['key'] ] : '';
+			$value = '';
+			if ( 'text' === $fd['type'] ) {
+				$value = self::clean_line( $raw, 190 );
+			} else {
+				$picked = array();
+				foreach ( is_array( $raw ) ? $raw : array( $raw ) as $o ) {
+					if ( is_string( $o ) && in_array( $o, $fd['options'], true ) ) {
+						$picked[ $o ] = $o;
 					}
 				}
-				if ( 'single' === $form['items_mode'] ) {
-					$items = array_slice( $items, 0, 1, true );
+				if ( 'checkbox' !== $fd['type'] ) {
+					$picked = array_slice( $picked, 0, 1, true );
 				}
+				$value = implode( ', ', $picked );
 			}
+			if ( '' === $value && ! empty( $fd['required'] ) ) {
+				$errors[] = 'text' === $fd['type']
+					? sprintf( 'Bitte füllen Sie das Feld „%s“ aus.', $fd['label'] )
+					: sprintf( 'Bitte wählen Sie bei „%s“ eine Möglichkeit aus.', $fd['label'] );
+			}
+			$extra[] = array( 'label' => $fd['label'], 'type' => $fd['type'], 'value' => $value );
 		}
 
 		if ( $errors ) {
@@ -303,7 +298,6 @@ class EWCF_Submit {
 		}
 
 		// 8. Speichern.
-		$items_text = implode( ', ', $items );
 		$view_token = EWCF_Storage::new_token();
 		$id         = EWCF_Storage::insert(
 			array(
@@ -311,11 +305,7 @@ class EWCF_Submit {
 				'name'        => $name,
 				'email'       => $email,
 				'phone'       => $phone,
-				'line_label'  => $line_label,
-				'line_value'  => $line_value,
-				'items'       => $items_text,
-				'items_label' => $items_label,
-				'items_field' => $items_field,
+				'extra'       => wp_json_encode( $extra ),
 				'message'     => $message,
 				'files'       => $stored,
 				'view_token'  => $view_token,
@@ -326,7 +316,7 @@ class EWCF_Submit {
 			return self::error( 'Ihre Anfrage konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.', 500 );
 		}
 
-		self::notify( $id, $form, $name, $email, $phone, $line_label, $line_value, $items_label, $items_text, $message, count( $stored ), $view_token );
+		self::notify( $id, $form, $name, $email, $phone, $extra, $message, count( $stored ), $view_token );
 
 		return new WP_REST_Response(
 			array(
@@ -486,7 +476,7 @@ class EWCF_Submit {
 	 * Benachrichtigung
 	 * ------------------------------------------------------------- */
 
-	private static function notify( $id, array $form, $name, $email, $phone, $line_label, $line_value, $items_label, $items_text, $message, $file_count, $view_token, $resent = false ) {
+	private static function notify( $id, array $form, $name, $email, $phone, array $extra, $message, $file_count, $view_token, $resent = false ) {
 		$to = (string) $form['recipient'];
 		if ( ! is_email( $to ) ) {
 			$to = get_option( 'admin_email' );
@@ -504,11 +494,8 @@ class EWCF_Submit {
 		if ( count( EWCF_Settings::form_ids() ) > 1 && '' !== (string) $form['form_title'] ) {
 			array_splice( $lines, 2, 0, 'Formular: ' . $form['form_title'] );
 		}
-		if ( '' !== $line_label ) {
-			$lines[] = $line_label . ': ' . ( '' !== $line_value ? $line_value : '-' );
-		}
-		if ( '' !== $items_label ) {
-			$lines[] = $items_label . ': ' . ( '' !== $items_text ? $items_text : '-' );
+		foreach ( $extra as $e ) {
+			$lines[] = $e['label'] . ': ' . ( '' !== $e['value'] ? $e['value'] : '-' );
 		}
 		if ( EWCF_Settings::upload_enabled( $form ) ) {
 			$lines[] = 'Dateien: ' . (int) $file_count;
@@ -550,10 +537,7 @@ class EWCF_Submit {
 			$row['name'],
 			$row['email'],
 			$row['phone'],
-			$row['line_label'],
-			$row['line_value'],
-			$row['items_label'],
-			$row['items'],
+			EWCF_Storage::fields_of_row( $row ),
 			$row['message'],
 			count( EWCF_Storage::decode_files( $row['files'] ) ),
 			EWCF_Storage::ensure_token( $row ),

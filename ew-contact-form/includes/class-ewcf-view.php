@@ -208,12 +208,11 @@ dd{margin:2px 0 0;word-break:break-word}
 			<?php if ( '' !== $row['phone'] ) : ?>
 				<dt>Telefon</dt><dd><?php echo esc_html( $row['phone'] ); ?></dd>
 			<?php endif; ?>
-			<?php if ( '' !== $row['line_label'] && '' !== $row['line_value'] ) : ?>
-				<dt><?php echo esc_html( $row['line_label'] ); ?></dt><dd><?php echo esc_html( $row['line_value'] ); ?></dd>
-			<?php endif; ?>
-			<?php if ( '' !== $row['items_label'] && '' !== $row['items'] ) : ?>
-				<dt><?php echo esc_html( $row['items_label'] ); ?></dt><dd><?php echo esc_html( $row['items'] ); ?></dd>
-			<?php endif; ?>
+			<?php foreach ( EWCF_Storage::fields_of_row( $row ) as $fd ) : ?>
+				<?php if ( '' !== $fd['value'] ) : ?>
+					<dt><?php echo esc_html( $fd['label'] ); ?></dt><dd><?php echo esc_html( $fd['value'] ); ?></dd>
+				<?php endif; ?>
+			<?php endforeach; ?>
 			<dt>Nachricht</dt><dd class="msg"><?php echo esc_html( $row['message'] ); ?></dd>
 		</dl>
 	</div>

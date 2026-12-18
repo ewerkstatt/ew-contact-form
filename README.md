@@ -1,15 +1,14 @@
 # EW Contact Form
 
-WordPress-Plugin der E-Werkstatt e.U.: Kontaktformular mit optionalem Datei-Upload und frei konfigurierbarem Auswahlfeld. Auslieferung und Updates über `repository.ewerkstatt.com`.
+WordPress-Plugin der E-Werkstatt e.U.: Kontaktformular mit mehreren Formularen, eigenen Feldern und optionalem Datei-Upload. Auslieferung und Updates über `repository.ewerkstatt.com`.
 
 ## Funktionen
 
 - Shortcode `[ew_contact_form]` (dunkler Hintergrund) und `[ew_contact_form theme="light"]`
 - **Mehrere Formulare:** unter „EW Contact Form → Formulare“ anlegen, duplizieren, löschen; jedes mit eigenem Empfänger, Betreff, Feldern und Upload. Einbindung mit `[ew_contact_form id="…"]`. Das Formular `default` ist nicht löschbar. Anfragen gelöschter Formulare bleiben bis zum Ablauf der Aufbewahrung erhalten
-- Felder: Name, E-Mail und Telefon (optional) nebeneinander, Zusatzfeld (optional), Auswahlfeld (optional), Nachricht, Dateien (optional), Datenschutzhinweis ohne Checkbox
+- Felder: Name, E-Mail und Telefon nebeneinander, eigene Felder, Nachricht, Dateien (optional), Datenschutzhinweis ohne Checkbox
 - **E-Mail und Telefon:** je einzeln Pflicht oder optional, mindestens ein Kontaktweg nötig
-- **Zusatzfeld:** Textzeile unter E-Mail/Telefon mit frei wählbarer Bezeichnung (z. B. „Betreff“), optional als Pflichtfeld
-- **Auswahlfeld:** Bezeichnung und Feldname einstellbar, Möglichkeiten zeilenweise in einem Textfeld, Mehrfach- oder Einfachauswahl, immer optional. Leere Liste = Feld wird nicht angezeigt
+- **Eigene Felder** je Formular: Texteingabe, Checkboxen, Radio-Buttons, Dropdown mit Bezeichnung, Pflicht ja/nein, Möglichkeiten (eine pro Zeile) und Reihenfolge. Sie stehen über der Nachricht und erscheinen in Mail, Backend, Ansichtsseite und Datenschutz-Export. Zusatz- und Auswahlfeld aus Version 1.4 und früher werden beim Update automatisch als eigene Felder übernommen. Breite je Feld einstellbar (volle Breite, 3/4, 2/3, 1/2, 1/3, 1/4; mobil immer untereinander). Maximal 20 Felder je Formular
 - **Datei-Upload:** standardmäßig aus. Einstellbar: max. Größe je Datei, max. Anzahl, erlaubte Formate (JPG, PNG, WEBP, GIF, PDF)
 - Anfragen werden in der Datenbank gespeichert (Backend: Menü „EW Contact Form“) und nach der eingestellten Frist (Standard 120 Tage) samt Dateien per WP-Cron gelöscht
 - Benachrichtigung per E-Mail (Empfänger und Betreff einstellbar) mit **Ansichtslink**: Die Anfrage samt Fotos ist ohne WordPress-Login abrufbar, mobil optimiert (Vorschaubilder, Lightbox mit Wischen, Anrufen- und E-Mail-Button). In der Detailansicht im Backend lässt sich die Benachrichtigung per Button erneut senden (Betreff mit Präfix „[Erneut gesendet]“). In der Anfragenliste lassen sich Einträge auswählen und per „Mehrfachbearbeitung“ gesammelt löschen
@@ -19,7 +18,7 @@ WordPress-Plugin der E-Werkstatt e.U.: Kontaktformular mit optionalem Datei-Uplo
 
 - REST-Endpunkt mit signiertem Zeit-Token, Honeypot, Rate-Limit je IP (nur gehasht, 1 Stunde), optional Cloudflare Turnstile
 - Strikte Validierung und Sanitizing, Ausgabe überall escaped, Datenbankzugriff nur mit `$wpdb->prepare`/`insert`
-- Auswahlfeld: Es werden nur Werte aus der Liste der Einstellungen akzeptiert
+- Auswahlfelder (Checkbox, Radio, Dropdown): Es werden nur Werte aus der Liste der Einstellungen akzeptiert
 - Uploads: MIME-Prüfung am Dateiinhalt, nur aktivierte Formate, `getimagesize`-Abgleich, Pixelgrenze, Neu-Kodierung der Bilder (entfernt EXIF/GPS), PDF-Kopfprüfung, zufällige Dateinamen, feste Endungen
 - Dateien liegen in `wp-content/uploads/ew-contact-form/` mit `.htaccess`-Sperre und werden nur über das Backend (Rechteprüfung + Nonce) ausgeliefert, PDFs als Download
 - Keine IP-Adressen in der Datenbank
@@ -47,8 +46,8 @@ Nach erfolgreichem Absenden wird ein Event in den `dataLayer` geschrieben:
   ewcf_form: 'default',              // Formular-ID
   ewcf_event_id: '<uuid>',
   ewcf_file_count: 2,
-  ewcf_items: 'Schmuck, Uhren',      // nur wenn das Auswahlfeld aktiv ist
-  ewcf_items_field: 'ihr_anliegen',  // technischer Feldname laut Einstellung
+  ewcf_items: 'Schmuck, Uhren',      // Werte des ersten Auswahlfelds (Checkbox, Radio, Dropdown), falls vorhanden
+  ewcf_items_field: 'ihr_anliegen',  // dessen technischer Feldname
   user_data: {                       // nur wenn gültig, nur gehasht (SHA-256, hex)
     sha256_email_address: '…',
     sha256_phone_number: '…'

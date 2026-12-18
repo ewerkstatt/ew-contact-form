@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class EWCF_Storage {
 
-	const DB_VERSION = '3';
+	const DB_VERSION = '4';
 	const THUMB_EDGE = 480;  // Vorschau im Raster.
 	const VIEW_EDGE  = 1600; // Anzeige in der Lightbox (spart mobile Daten).
 	const CRON_HOOK  = 'ewcf_daily_cleanup';
@@ -71,6 +71,7 @@ class EWCF_Storage {
 			items_field varchar(40) NOT NULL DEFAULT '',
 			message text NOT NULL,
 			files text NOT NULL,
+			extra text NOT NULL,
 			view_token varchar(64) NOT NULL DEFAULT '',
 			is_read tinyint(1) unsigned NOT NULL DEFAULT 0,
 			PRIMARY KEY  (id),
@@ -220,17 +221,13 @@ class EWCF_Storage {
 				'name'        => $data['name'],
 				'email'       => $data['email'],
 				'phone'       => $data['phone'],
-				'line_label'  => $data['line_label'],
-				'line_value'  => $data['line_value'],
-				'items'       => $data['items'],
-				'items_label' => $data['items_label'],
-				'items_field' => $data['items_field'],
 				'message'     => $data['message'],
 				'files'       => wp_json_encode( array_values( $data['files'] ) ),
 				'view_token'  => $data['view_token'],
+				'extra'       => $data['extra'],
 				'is_read'     => 0,
 			),
-			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d' )
+			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d' )
 		);
 		return $ok ? (int) $wpdb->insert_id : false;
 	}
@@ -249,6 +246,41 @@ class EWCF_Storage {
 			$out[ $row['form_id'] ] = (int) $row['n'];
 		}
 		return $out;
+	}
+
+	/**
+	 * Angaben einer Anfrage aus eigenen Feldern, bei älteren Anfragen aus Zusatz- und Auswahlfeld.
+	 *
+	 * @return array[] label, type ('text', 'checkbox', 'radio', 'select'), value.
+	 */
+	public static function fields_of_row( array $row ) {
+		$out = array();
+		if ( ! empty( $row['line_label'] ) ) {
+			$out[] = array( 'label' => (string) $row['line_label'], 'type' => 'text', 'value' => (string) $row['line_value'] );
+		}
+		if ( ! empty( $row['items_label'] ) ) {
+			$out[] = array( 'label' => (string) $row['items_label'], 'type' => 'checkbox', 'value' => (string) $row['items'] );
+		}
+		$extra = isset( $row['extra'] ) ? json_decode( (string) $row['extra'], true ) : null;
+		if ( is_array( $extra ) ) {
+			foreach ( $extra as $e ) {
+				if ( is_array( $e ) && isset( $e['label'], $e['type'], $e['value'] ) && is_string( $e['label'] ) && is_string( $e['value'] ) ) {
+					$out[] = array( 'label' => $e['label'], 'type' => (string) $e['type'], 'value' => $e['value'] );
+				}
+			}
+		}
+		return $out;
+	}
+
+	/** Werte aller Auswahlfelder (Checkbox, Radio, Dropdown) für die Anfragenliste. */
+	public static function choice_summary( array $row ) {
+		$vals = array();
+		foreach ( self::fields_of_row( $row ) as $f ) {
+			if ( 'text' !== $f['type'] && '' !== $f['value'] ) {
+				$vals[] = $f['value'];
+			}
+		}
+		return implode( '; ', $vals );
 	}
 
 	public static function decode_files( $json ) {

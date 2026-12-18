@@ -21,7 +21,8 @@ class EWCF_Settings {
 	const OPT_RETENTION = 'ewcf_retention_days';
 	const DEFAULT_FORM  = 'default';
 
-	const MAX_ITEMS = 50;
+	const MAX_ITEMS  = 50;
+	const MAX_FIELDS = 20;
 
 	/** true: sanitize_forms() ersetzt die gespeicherte Liste, statt sie zu ergänzen (Anlegen/Löschen). */
 	private static $replace = false;
@@ -41,11 +42,6 @@ class EWCF_Settings {
 		);
 	}
 
-	/** Feldnamen, die das Plugin selbst verwendet. */
-	public static function reserved_names() {
-		return array( 'name', 'email', 'phone', 'message', 'website', 'token', 'files', 'form_id', 'action', 'line', 'cf-turnstile-response' );
-	}
-
 	/* ---------------------------------------------------------------
 	 * Formulare
 	 * ------------------------------------------------------------- */
@@ -59,13 +55,7 @@ class EWCF_Settings {
 			'message_hint'     => '',
 			'email_required'   => 1,
 			'phone_required'   => 0,
-			'line_enabled'     => 0,
-			'line_label'       => 'Betreff',
-			'line_required'    => 0,
-			'items_label'      => 'Ihr Anliegen',
-			'items_name'       => '',
-			'items_list'       => '',
-			'items_mode'       => 'multiple',
+			'fields'           => array(),
 			'upload_enabled'   => 0,
 			'upload_label'     => 'Dateien',
 			'upload_hint'      => '',
@@ -153,21 +143,32 @@ class EWCF_Settings {
 		if ( '' === $id ) {
 			$id = self::DEFAULT_FORM;
 		}
-		$forms = self::stored_forms();
+		$forms  = self::stored_forms();
+		$stored = null;
 		if ( isset( $forms[ $id ] ) && is_array( $forms[ $id ] ) ) {
-			return array_merge( self::defaults(), $forms[ $id ] );
+			$stored = $forms[ $id ];
+		} elseif ( self::DEFAULT_FORM === $id ) {
+			$stored = array();
 		}
-		if ( self::DEFAULT_FORM === $id ) {
-			return self::defaults();
+		if ( null === $stored ) {
+			return null;
 		}
-		return null;
+		$out = array_merge( self::defaults(), $stored );
+		// Formulare bis 1.4.x kennen Zusatzfeld und Auswahlfeld: als eigene Felder übernehmen, bis sie neu gespeichert werden.
+		if ( ! array_key_exists( 'fields', $stored ) ) {
+			$out['fields'] = self::legacy_fields( $stored );
+		}
+		foreach ( array( 'line_enabled', 'line_label', 'line_required', 'items_label', 'items_name', 'items_list', 'items_mode' ) as $old ) {
+			unset( $out[ $old ] );
+		}
+		return $out;
 	}
 
 	/* ---------------------------------------------------------------
 	 * Abgeleitete Werte eines Formulars
 	 * ------------------------------------------------------------- */
 
-	/** @return string[] Auswahl-Einträge, einer pro Zeile in den Einstellungen. */
+	/** @return string[] Auswahl-Einträge, einer pro Zeile. */
 	public static function parse_items( $text ) {
 		$out = array();
 		foreach ( preg_split( '/\r\n|\r|\n/', (string) $text ) as $line ) {
@@ -182,28 +183,78 @@ class EWCF_Settings {
 		return array_values( $out );
 	}
 
-	public static function items( array $form ) {
-		return self::parse_items( $form['items_list'] );
+	/** Feldtypen für eigene Felder. */
+	public static function field_types() {
+		return array(
+			'text'     => 'Texteingabe',
+			'checkbox' => 'Checkboxen',
+			'radio'    => 'Radio-Buttons',
+			'select'   => 'Dropdown',
+		);
 	}
 
-	public static function items_enabled( array $form ) {
-		return (bool) self::items( $form );
+	/** Feldbreiten in Prozent der Formularbreite (Raster mit 12 Spalten). */
+	public static function field_widths() {
+		return array(
+			'100' => 'Volle Breite',
+			'75'  => '3/4',
+			'66'  => '2/3',
+			'50'  => '1/2',
+			'33'  => '1/3',
+			'25'  => '1/4',
+		);
 	}
 
-	/** Technischer Feldname des Auswahlfelds (Formular, Datenbank, Mail, dataLayer). */
-	public static function items_field( array $form ) {
-		$name = (string) $form['items_name'];
-		if ( '' === $name ) {
-			$name = str_replace( '-', '_', sanitize_title( remove_accents( (string) $form['items_label'] ) ) );
+	/** @return array[] Eigene Felder: key, label, type, required, width, options. */
+	public static function fields( array $form ) {
+		return isset( $form['fields'] ) && is_array( $form['fields'] ) ? $form['fields'] : array();
+	}
+
+	/** Technischer Feldname (nur a-z, 0-9, Unterstrich) aus Name oder Bezeichnung. */
+	public static function field_key( $label, $name = '' ) {
+		$key = '' !== (string) $name ? strtolower( (string) $name ) : sanitize_title( remove_accents( (string) $label ) );
+		$key = substr( preg_replace( '/[^a-z0-9_]/', '', str_replace( '-', '_', $key ) ), 0, 40 );
+		return '' !== $key ? $key : 'feld';
+	}
+
+	/** Macht einen Feldnamen eindeutig innerhalb eines Formulars. */
+	private static function unique_key( $key, array &$used ) {
+		$base = substr( $key, 0, 36 );
+		$out  = $key;
+		for ( $i = 2; isset( $used[ $out ] ); $i++ ) {
+			$out = $base . '_' . $i;
 		}
-		$name = substr( preg_replace( '/[^a-z0-9_]/', '', strtolower( $name ) ), 0, 40 );
-		if ( '' === $name ) {
-			$name = 'items';
+		$used[ $out ] = true;
+		return $out;
+	}
+
+	/** Zusatzfeld und Auswahlfeld aus Version 1.4 und früher als eigene Felder. */
+	private static function legacy_fields( array $s ) {
+		$out  = array();
+		$used = array();
+		if ( ! empty( $s['line_enabled'] ) ) {
+			$label = self::line( isset( $s['line_label'] ) ? $s['line_label'] : '', 80, 'Betreff' );
+			$out[] = array(
+				'key'      => self::unique_key( self::field_key( $label ), $used ),
+				'label'    => $label,
+				'type'     => 'text',
+				'required' => empty( $s['line_required'] ) ? 0 : 1,
+				'options'  => array(),
+			);
 		}
-		if ( in_array( $name, self::reserved_names(), true ) ) {
-			$name .= '_items';
+		$list = self::parse_items( isset( $s['items_list'] ) && is_string( $s['items_list'] ) ? $s['items_list'] : '' );
+		if ( $list ) {
+			$label = self::line( isset( $s['items_label'] ) ? $s['items_label'] : '', 80, 'Ihr Anliegen' );
+			$name  = isset( $s['items_name'] ) && is_string( $s['items_name'] ) ? $s['items_name'] : '';
+			$out[] = array(
+				'key'      => self::unique_key( self::field_key( $label, $name ), $used ),
+				'label'    => $label,
+				'type'     => ( isset( $s['items_mode'] ) && 'single' === $s['items_mode'] ) ? 'radio' : 'checkbox',
+				'required' => 0,
+				'options'  => $list,
+			);
 		}
-		return $name;
+		return $out;
 	}
 
 	/** @return string[] Aktive Endungen. */
@@ -314,11 +365,6 @@ class EWCF_Settings {
 	public static function sanitize_form( array $f ) {
 		$d = self::defaults();
 
-		$name = isset( $f['items_name'] ) && is_string( $f['items_name'] ) ? strtolower( $f['items_name'] ) : '';
-		$name = substr( preg_replace( '/[^a-z0-9_]/', '', str_replace( '-', '_', $name ) ), 0, 40 );
-
-		$list = self::parse_items( isset( $f['items_list'] ) && is_string( $f['items_list'] ) ? $f['items_list'] : '' );
-
 		$formats = array();
 		if ( isset( $f['upload_formats'] ) && is_array( $f['upload_formats'] ) ) {
 			foreach ( $f['upload_formats'] as $ext ) {
@@ -339,13 +385,7 @@ class EWCF_Settings {
 			'message_hint'     => self::line( isset( $f['message_hint'] ) ? $f['message_hint'] : '', 300 ),
 			'email_required'   => empty( $f['email_required'] ) ? 0 : 1,
 			'phone_required'   => empty( $f['phone_required'] ) ? 0 : 1,
-			'line_enabled'     => empty( $f['line_enabled'] ) ? 0 : 1,
-			'line_label'       => self::line( isset( $f['line_label'] ) ? $f['line_label'] : '', 80, $d['line_label'] ),
-			'line_required'    => empty( $f['line_required'] ) ? 0 : 1,
-			'items_label'      => self::line( isset( $f['items_label'] ) ? $f['items_label'] : '', 80, $d['items_label'] ),
-			'items_name'       => $name,
-			'items_list'       => implode( "\n", $list ),
-			'items_mode'       => ( isset( $f['items_mode'] ) && 'single' === $f['items_mode'] ) ? 'single' : 'multiple',
+			'fields'           => self::sanitize_fields( isset( $f['fields'] ) ? $f['fields'] : array() ),
 			'upload_enabled'   => empty( $f['upload_enabled'] ) ? 0 : 1,
 			'upload_label'     => self::line( isset( $f['upload_label'] ) ? $f['upload_label'] : '', 80, $d['upload_label'] ),
 			'upload_hint'      => self::line( isset( $f['upload_hint'] ) ? $f['upload_hint'] : '', 300 ),
@@ -353,6 +393,46 @@ class EWCF_Settings {
 			'upload_max_files' => max( 1, min( 10, isset( $f['upload_max_files'] ) ? absint( $f['upload_max_files'] ) : $d['upload_max_files'] ) ),
 			'upload_formats'   => array_values( $formats ),
 		);
+	}
+
+	/** Eigene Felder aus dem Backend-Formular. Felder ohne Bezeichnung oder Auswahlfelder ohne Möglichkeiten entfallen. */
+	public static function sanitize_fields( $raw ) {
+		$out   = array();
+		$used  = array();
+		$types = self::field_types();
+		if ( ! is_array( $raw ) ) {
+			return $out;
+		}
+		foreach ( $raw as $fd ) {
+			if ( ! is_array( $fd ) ) {
+				continue;
+			}
+			$type  = ( isset( $fd['type'] ) && is_string( $fd['type'] ) && isset( $types[ $fd['type'] ] ) ) ? $fd['type'] : 'text';
+			$label = self::line( isset( $fd['label'] ) ? $fd['label'] : '', 80 );
+			if ( '' === $label ) {
+				continue;
+			}
+			$options = array();
+			if ( 'text' !== $type ) {
+				$options = self::parse_items( isset( $fd['options'] ) && is_string( $fd['options'] ) ? $fd['options'] : '' );
+				if ( ! $options ) {
+					continue;
+				}
+			}
+			$name  = isset( $fd['name'] ) && is_string( $fd['name'] ) ? $fd['name'] : '';
+			$out[] = array(
+				'key'      => self::unique_key( self::field_key( $label, $name ), $used ),
+				'label'    => $label,
+				'type'     => $type,
+				'required' => empty( $fd['required'] ) ? 0 : 1,
+				'width'    => ( isset( $fd['width'] ) && is_string( $fd['width'] ) && isset( self::field_widths()[ $fd['width'] ] ) ) ? $fd['width'] : '100',
+				'options'  => $options,
+			);
+			if ( count( $out ) >= self::MAX_FIELDS ) {
+				break;
+			}
+		}
+		return $out;
 	}
 
 	public static function sanitize_retention( $v ) {

@@ -49,11 +49,8 @@ class EWCF_Privacy {
 				array( 'name' => 'E-Mail', 'value' => $row['email'] ),
 				array( 'name' => 'Telefon', 'value' => $row['phone'] ),
 			);
-			if ( '' !== $row['line_label'] ) {
-				$data[] = array( 'name' => $row['line_label'], 'value' => $row['line_value'] );
-			}
-			if ( '' !== $row['items_label'] ) {
-				$data[] = array( 'name' => $row['items_label'], 'value' => $row['items'] );
+			foreach ( EWCF_Storage::fields_of_row( $row ) as $fd ) {
+				$data[] = array( 'name' => $fd['label'], 'value' => $fd['value'] );
 			}
 			$data[]  = array( 'name' => 'Nachricht', 'value' => $row['message'] );
 			$data[]  = array( 'name' => 'Anzahl Dateien', 'value' => count( EWCF_Storage::decode_files( $row['files'] ) ) );
