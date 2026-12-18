@@ -155,33 +155,58 @@ class EWCF_Admin_Forms {
 		exit;
 	}
 
-	/** Eine Zeile im Editor für eigene Felder (auch als Vorlage mit Platzhalter __I__). */
+	/** Eine Karte im Editor für eigene Felder (auch als Vorlage mit Platzhalter __I__). */
 	private static function field_row( $base, $i, array $fd ) {
-		$fd   = array_merge( array( 'key' => '', 'label' => '', 'type' => 'text', 'required' => 0, 'width' => '100', 'options' => array() ), $fd );
-		$name = $base . '[fields][' . $i . ']';
+		$fd    = array_merge( array( 'key' => '', 'label' => '', 'type' => 'text', 'required' => 0, 'width' => '100', 'options' => array() ), $fd );
+		$name  = $base . '[fields][' . $i . ']';
+		$types = EWCF_Settings::field_types();
 		?>
-		<div class="ewcf-fld" style="border:1px solid #c3c4c7;background:#fff;padding:12px;margin:0 0 10px;max-width:760px">
-			<p style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-				<select class="ewcf-type" name="<?php echo esc_attr( $name ); ?>[type]" aria-label="Typ">
-					<?php foreach ( EWCF_Settings::field_types() as $type => $label ) : ?>
-						<option value="<?php echo esc_attr( $type ); ?>" <?php selected( $fd['type'], $type ); ?>><?php echo esc_html( $label ); ?></option>
-					<?php endforeach; ?>
-				</select>
-				<input type="text" class="regular-text" name="<?php echo esc_attr( $name ); ?>[label]" value="<?php echo esc_attr( $fd['label'] ); ?>" maxlength="80" placeholder="Bezeichnung" aria-label="Bezeichnung">
-				<select name="<?php echo esc_attr( $name ); ?>[width]" aria-label="Breite">
-					<?php foreach ( EWCF_Settings::field_widths() as $w => $label ) : ?>
-						<option value="<?php echo esc_attr( $w ); ?>" <?php selected( (string) $fd['width'], (string) $w ); ?>><?php echo esc_html( $label ); ?></option>
-					<?php endforeach; ?>
-				</select>
-				<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[required]" value="1" <?php checked( ! empty( $fd['required'] ) ); ?>> Pflicht</label>
-				<span style="margin-left:auto">
-					<button type="button" class="button button-small ewcf-up" aria-label="Nach oben">&uarr;</button>
-					<button type="button" class="button button-small ewcf-down" aria-label="Nach unten">&darr;</button>
-					<button type="button" class="button button-small button-link-delete ewcf-del">Entfernen</button>
+		<div class="ewcf-fld">
+			<div class="ewcf-fld__head">
+				<span class="ewcf-fld__no" aria-hidden="true"></span>
+				<span class="ewcf-fld__title"><?php echo '' !== $fd['label'] ? esc_html( $fd['label'] ) : 'Neues Feld'; ?></span>
+				<span class="ewcf-fld__type"><?php echo esc_html( isset( $types[ $fd['type'] ] ) ? $types[ $fd['type'] ] : '' ); ?></span>
+				<span class="ewcf-fld__tools">
+					<button type="button" class="button ewcf-up" title="Nach oben" aria-label="Nach oben"><span aria-hidden="true" style="font-size:16px;line-height:1">&uarr;</span></button>
+					<button type="button" class="button ewcf-down" title="Nach unten" aria-label="Nach unten"><span aria-hidden="true" style="font-size:16px;line-height:1">&darr;</span></button>
+					<button type="button" class="button ewcf-del" title="Feld entfernen" aria-label="Feld entfernen"><span class="dashicons dashicons-trash" aria-hidden="true"></span></button>
 				</span>
-			</p>
-			<p class="ewcf-opt" style="margin:0 0 8px"><textarea class="large-text code" rows="4" name="<?php echo esc_attr( $name ); ?>[options]" placeholder="Eine Möglichkeit pro Zeile" aria-label="Möglichkeiten"><?php echo esc_textarea( implode( "\n", (array) $fd['options'] ) ); ?></textarea></p>
-			<p style="margin:0"><label>Feldname <input type="text" class="regular-text" name="<?php echo esc_attr( $name ); ?>[name]" value="<?php echo esc_attr( $fd['key'] ); ?>" maxlength="40" placeholder="automatisch"></label></p>
+			</div>
+			<div class="ewcf-fld__body">
+				<div>
+					<label class="ewcf-cap">Typ</label>
+					<select class="ewcf-type" name="<?php echo esc_attr( $name ); ?>[type]">
+						<?php foreach ( $types as $type => $label ) : ?>
+							<option value="<?php echo esc_attr( $type ); ?>" <?php selected( $fd['type'], $type ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</div>
+				<div>
+					<label class="ewcf-cap">Bezeichnung</label>
+					<input type="text" class="ewcf-label" name="<?php echo esc_attr( $name ); ?>[label]" value="<?php echo esc_attr( $fd['label'] ); ?>" maxlength="80" placeholder="z. B. Postleitzahl">
+				</div>
+				<div>
+					<label class="ewcf-cap">Breite</label>
+					<select name="<?php echo esc_attr( $name ); ?>[width]">
+						<?php foreach ( EWCF_Settings::field_widths() as $w => $label ) : ?>
+							<option value="<?php echo esc_attr( $w ); ?>" <?php selected( (string) $fd['width'], (string) $w ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</div>
+				<div>
+					<label class="ewcf-cap">Pflicht</label>
+					<label class="ewcf-check"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[required]" value="1" <?php checked( ! empty( $fd['required'] ) ); ?>> Ja</label>
+				</div>
+				<div class="ewcf-opt ewcf-wide">
+					<label class="ewcf-cap">Möglichkeiten (eine pro Zeile)</label>
+					<textarea class="code" rows="4" name="<?php echo esc_attr( $name ); ?>[options]"><?php echo esc_textarea( implode( "\n", (array) $fd['options'] ) ); ?></textarea>
+				</div>
+				<details class="ewcf-wide">
+					<summary>Erweitert</summary>
+					<label class="ewcf-cap" style="margin-top:8px">Feldname (technisch, leer = automatisch)</label>
+					<input type="text" name="<?php echo esc_attr( $name ); ?>[name]" value="<?php echo esc_attr( $fd['key'] ); ?>" maxlength="40" placeholder="automatisch" style="max-width:260px">
+				</details>
+			</div>
 		</div>
 		<?php
 	}
@@ -253,7 +278,27 @@ class EWCF_Admin_Forms {
 				</table>
 
 				<h2 class="title">Eigene Felder</h2>
-				<p class="description" style="max-width:760px">Erscheinen in dieser Reihenfolge über „Ihre Nachricht“. Bei Checkboxen, Radio-Buttons und Dropdown steht eine Möglichkeit pro Zeile. Felder ohne Bezeichnung und Auswahlfelder ohne Möglichkeiten werden nicht gespeichert. Die Breite gilt ab 600 px Bildschirmbreite, darunter stehen alle Felder untereinander. Der Feldname ist der technische Name (Kleinbuchstaben, Ziffern, Unterstrich), leer = automatisch.</p>
+				<p class="description" style="max-width:760px">Erscheinen in dieser Reihenfolge über „Ihre Nachricht“. Bei Checkboxen, Radio-Buttons und Dropdown steht eine Möglichkeit pro Zeile. Felder ohne Bezeichnung und Auswahlfelder ohne Möglichkeiten werden nicht gespeichert. Die Breite gilt ab 600 px Bildschirmbreite, darunter stehen alle Felder untereinander.</p>
+				<style>
+					#ewcf-fields { counter-reset: ewcf-f; max-width: 820px; }
+					.ewcf-fld { counter-increment: ewcf-f; background: #fff; border: 1px solid #c3c4c7; border-radius: 6px; margin: 0 0 12px; box-shadow: 0 1px 1px rgba(0,0,0,.04); }
+					.ewcf-fld__head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #f6f7f7; border-bottom: 1px solid #dcdcde; border-radius: 6px 6px 0 0; }
+					.ewcf-fld__no::before { content: counter(ewcf-f); }
+					.ewcf-fld__no { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #2271b1; color: #fff; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+					.ewcf-fld__title { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+					.ewcf-fld__type { flex: none; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #50575e; background: #e8eaed; border-radius: 10px; padding: 2px 8px; }
+					.ewcf-fld__tools { flex: none; display: flex; gap: 4px; }
+					.ewcf-fld__tools .button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; min-height: 0; padding: 0; line-height: 1; }
+					.ewcf-fld__tools .dashicons { font-size: 18px; width: 18px; height: 18px; line-height: 18px; margin: 0; vertical-align: middle; }
+					.ewcf-fld__tools .ewcf-del:hover { color: #b32d2e; border-color: #b32d2e; }
+					.ewcf-fld__body { display: grid; grid-template-columns: 160px minmax(0, 1fr) 140px 80px; gap: 12px 14px; padding: 14px 12px; }
+					.ewcf-fld__body select, .ewcf-fld__body input[type=text], .ewcf-fld__body textarea { width: 100%; max-width: none; }
+					.ewcf-fld__body .ewcf-wide { grid-column: 1 / -1; }
+					.ewcf-cap { display: block; font-size: 12px; color: #50575e; margin: 0 0 4px; }
+					.ewcf-check { display: flex; align-items: center; gap: 6px; min-height: 30px; }
+					.ewcf-fld details summary { cursor: pointer; color: #2271b1; font-size: 12px; }
+					@media (max-width: 782px) { .ewcf-fld__body { grid-template-columns: 1fr 1fr; } .ewcf-fld__body > div:nth-child(2) { grid-column: 1 / -1; } }
+				</style>
 				<div id="ewcf-fields" style="margin-top:12px">
 					<?php foreach ( $flds as $i => $fd ) : ?>
 						<?php self::field_row( $base, (string) $i, $fd ); ?>
@@ -265,7 +310,9 @@ class EWCF_Admin_Forms {
 				(function () {
 					var box = document.getElementById('ewcf-fields'), tpl = document.getElementById('ewcf-tpl'), n = 0;
 					function sync(row) {
-						row.querySelector('.ewcf-opt').style.display = row.querySelector('.ewcf-type').value === 'text' ? 'none' : '';
+						var t = row.querySelector('.ewcf-type');
+						row.querySelector('.ewcf-opt').style.display = t.value === 'text' ? 'none' : '';
+						row.querySelector('.ewcf-fld__type').textContent = t.options[t.selectedIndex].text;
 					}
 					Array.prototype.forEach.call(box.children, sync);
 					document.getElementById('ewcf-add').addEventListener('click', function () {
@@ -273,7 +320,12 @@ class EWCF_Admin_Forms {
 						d.innerHTML = tpl.innerHTML.replace(/__I__/g, 'n' + (n++));
 						box.appendChild(d.firstElementChild);
 						sync(box.lastElementChild);
-						box.lastElementChild.querySelector('input[type=text]').focus();
+						box.lastElementChild.querySelector('.ewcf-label').focus();
+					});
+					box.addEventListener('input', function (e) {
+						if (e.target.classList.contains('ewcf-label')) {
+							e.target.closest('.ewcf-fld').querySelector('.ewcf-fld__title').textContent = e.target.value.trim() || 'Neues Feld';
+						}
 					});
 					box.addEventListener('change', function (e) {
 						if (e.target.classList.contains('ewcf-type')) { sync(e.target.closest('.ewcf-fld')); }

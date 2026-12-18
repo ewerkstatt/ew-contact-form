@@ -86,6 +86,13 @@ class EWCF_Form {
 		);
 
 		$uid     = wp_unique_id( 'ewcf-' );
+		// CSS-ID je Formular (ewcf-<Formular-ID>); steht dasselbe Formular mehrfach auf der Seite, bekommt nur das erste die ID.
+		static $used_ids = array();
+		$css_id = '';
+		if ( ! isset( $used_ids[ $form_id ] ) ) {
+			$used_ids[ $form_id ] = true;
+			$css_id               = ' id="ewcf-' . esc_attr( $form_id ) . '"';
+		}
 		$privacy = (string) get_option( EWCF_Settings::OPT_PRIVACY, '' );
 		if ( '' === $privacy ) {
 			$privacy = (string) get_privacy_policy_url();
@@ -97,7 +104,7 @@ class EWCF_Form {
 
 		ob_start();
 		?>
-		<div class="ewcf ewcf--<?php echo esc_attr( $theme ); ?>" data-ewcf data-ewcf-config="<?php echo esc_attr( wp_json_encode( $cfg ) ); ?>">
+		<div<?php echo $css_id; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> class="ewcf ewcf--<?php echo esc_attr( $theme ); ?>" data-ewcf data-ewcf-config="<?php echo esc_attr( wp_json_encode( $cfg ) ); ?>">
 			<form class="ewcf__form" method="post" novalidate>
 				<input type="hidden" name="form_id" value="<?php echo esc_attr( $form_id ); ?>">
 
